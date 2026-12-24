@@ -47,9 +47,9 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 .file{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:6px 10px}
 .file span{background:var(--accent);color:var(--goink);border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700}
 .file b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.names{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 46px;gap:6px}
+.names{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 54px;gap:6px}
 .names small{color:var(--dim);font-size:12px;padding-left:2px}
-.names input[type=text]{height:38px;padding:4px 8px}.names input:nth-child(3n){text-align:center;padding:4px 2px}
+.names input[type=text]{height:38px;padding:4px 8px}.names select,.names .vol{width:100%;height:38px;text-align:center;text-align-last:center;padding:0 2px}
 .sizes{display:flex;gap:6px}
 .sizes button,.plain{border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:0 12px;height:34px;font-weight:500;white-space:nowrap}
 .sizes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:rgba(255,107,91,.1)}
@@ -159,7 +159,7 @@ ol{margin:0 0 8px;padding-left:20px}
 
 <script>
 'use strict'
-const VER = '24.12-6' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
+const VER = '24.12-7' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
 const $ = id => document.getElementById(id), HEAD = 96, sleep = ms => new Promise(r => setTimeout(r, ms))
 const be = n => [n >> 8 & 255, n & 255], hex = a => Array.from(a, b => b.toString(16).padStart(2, '0').toUpperCase())
 
@@ -252,7 +252,7 @@ function rowPackets(rows) {
 
 /* ---------- макет ---------- */
 const store = JSON.parse(localStorage.getItem('nakleyki') || '{}')
-const S = { w: 12, l: 40, own: false, d: 2, rows: [], known: {}, ...store } // rows: n — название, b — бренд, v — объём; known — бренд к уже печатавшимся названиям
+const S = { w: 12, l: 40, own: false, d: 2, rows: [], known: {}, vols: [], ...store } // rows: n — название, b — бренд, v — объём; known — бренд к уже печатавшимся названиям
 const save = () => { try { localStorage.setItem('nakleyki', JSON.stringify(S)) } catch { } }
 
 /* Вид наклейки — макет № 1: название крупно, под ним «БРЕНД  ·  2 ML». Точки сняты с макета 24.12: 44 и 33 — размеры названия, 18 — строка бренда. */
@@ -316,7 +316,7 @@ function toRows(c) {
     rows.push(r) }
   return rows
 }
-const items = () => S.rows.filter(r => r.n.trim() || r.b.trim() || r.v.trim())
+const items = () => S.rows.filter(r => r.n.trim() || r.b.trim())
 
 /* ---------- разбор строки «Xerjoff Naxos 2 ml» или «Naxos, Xerjoff, 2» ---------- */
 const BRANDS = `Acqua di Parma|Ajmal|Amouage|Annayake|Armani|Atelier Cologne|Attar|Azzaro|BDK Parfums|Boadicea The Victorious|Bond No 9|Bottega Veneta|Burberry|Bvlgari|By Kilian|Byredo|Calvin Klein|Carner Barcelona|Carolina Herrera|Cartier|Chanel|Chloe|Clive Christian|Creed|Diptyque|Dior|Christian Dior|Dolce & Gabbana|Escada|Escentric Molecules|Essential Parfums|Etat Libre d'Orange|Ex Nihilo|Fendi|Floraiku|Francis Kurkdjian|Maison Francis Kurkdjian|Frank Boclet|Frederic Malle|Genyum|Giorgio Armani|Givenchy|Gritti|Gucci|Guerlain|Guy Laroche|HFC|Haute Fragrance Company|Hermes|Hugo Boss|Initio|Initio Parfums Prives|Issey Miyake|Jean Paul Gaultier|Jo Malone|Juliette Has A Gun|Kajal|Kenzo|Kilian|L'Artisan Parfumeur|Lacoste|Lancome|Lattafa|Le Labo|Loewe|Louis Vuitton|Maison Crivelli|Maison Margiela|Mancera|Marc Jacobs|Marc-Antoine Barrois|Matiere Premiere|Memo|Memo Paris|Miu Miu|Montale|Montblanc|Moschino|Narciso Rodriguez|Nasomatto|Nishane|Ormonde Jayne|Orto Parisi|Paco Rabanne|Parfums De Marly|Penhaligon's|Philipp Plein|Prada|Ralph Lauren|Richard|Roja|Roja Dove|Roja Parfums|Salvatore Ferragamo|Serge Lutens|Sospiro|Tiffany|Thomas Kosmala|Tiziana Terenzi|Tom Ford|Trussardi|V Canto|Valentino|Van Cleef|Van Cleef & Arpels|Versace|Viktor & Rolf|Vilhelm Parfumerie|Xerjoff|Yves Saint Laurent|YSL|Zadig & Voltaire|Zarkoperfume|Zielinski`.split('|')
@@ -563,6 +563,7 @@ $('clear').onclick = () => { // второе нажатие подтвержда
   b.textContent = 'Точно очистить?'; sure = setTimeout(reset, 3000)
 }
 /* ---------- список: название, бренд, объём ---------- */
+const VOLS = ['2', '3', '5', '10', '15', '20', '30']
 function table() {
   $('names').replaceChildren(...['Название', 'Бренд', 'мл'].map(t => el('small', '', t)))
   while (S.rows.length < 4 || Object.values(S.rows.at(-1)).some(x => x)) S.rows.push({ n: '', b: '', v: '' })
@@ -570,19 +571,40 @@ function table() {
 }
 function line(row, i) {
   const f = {}
-  const show = () => { for (const k in f) f[k].value = row[k] }
+  const show = () => { f.n.value = row.n; f.b.value = row.b; pickVol() }
   const guess = () => { // «Xerjoff Naxos 2 ml» в поле названия раскладываем по полям; бренд вспоминаем по прошлым наклейкам
     if (row.b.trim()) return
-    const p = parse(row.n); if (p.b || p.v) { row.n = p.n; row.b = p.b; row.v = row.v || p.v }
+    const p = parse(row.n); if (p.b || p.v) { row.n = p.n; row.b = p.b; row.v = p.v || row.v }
     row.b = row.b || S.known[plain(row.n)] || ''; show(); refresh()
   }
-  for (const k of ['n', 'b', 'v']) {
+  // объём не вписывают, а выбирают: новая строка берёт его из строки выше, выбранный заполняет пустые строки ниже
+  const cell = el('div')
+  const setVol = v => {
+    row.v = v.trim().replace(',', '.').replace(/\s*(ml|мл)\.?$/i, '')
+    if (row.v && !VOLS.includes(row.v) && !S.vols.includes(row.v)) S.vols = [...S.vols, row.v].slice(-8)
+    for (const q of S.rows.slice(S.rows.indexOf(row) + 1)) { if (!q.n.trim() || q.v) break; q.v = row.v }
+    table(); refresh()
+  }
+  function pickVol() {
+    const x = el('select'), all = [...new Set([...VOLS, ...S.vols, ...(row.v ? [row.v] : [])])].sort((a, b) => parseFloat(a) - parseFloat(b))
+    x.setAttribute('aria-label', `Объём, мл, строка ${i + 1}`)
+    for (const [v, t] of [['', '—'], ...all.map(v => [v, v]), ['?', 'Другой']]) { const o = el('option', '', t); o.value = v; x.append(o) }
+    x.value = row.v
+    x.onchange = () => {
+      if (x.value !== '?') return setVol(x.value)
+      const y = el('input', 'vol'); y.type = 'text'; y.inputMode = 'decimal'; y.setAttribute('aria-label', 'Свой объём, мл')
+      y.onchange = () => setVol(y.value); y.onblur = () => { if (!y.value) pickVol() }; cell.replaceChildren(y); y.focus()
+    }
+    cell.replaceChildren(x)
+  }
+  for (const k of ['n', 'b']) {
     const x = f[k] = el('input'); x.type = 'text'; x.value = row[k]; x.autocomplete = 'off'; x.spellcheck = false; x.setAttribute('autocorrect', 'off'); x.autocapitalize = 'words'; x.enterKeyHint = 'next'
-    x.setAttribute('aria-label', `${{ n: 'Название', b: 'Бренд', v: 'Объём, мл' }[k]}, строка ${i + 1}`); if (k === 'v') x.inputMode = 'decimal'
-    x.oninput = () => { row[k] = x.value; if (row === S.rows.at(-1) && x.value) { S.rows.push({ n: '', b: '', v: '' }); line(S.rows.at(-1), S.rows.length - 1) } refresh() }
+    x.setAttribute('aria-label', `${{ n: 'Название', b: 'Бренд' }[k]}, строка ${i + 1}`)
+    x.oninput = () => { row[k] = x.value; if (x.value && !row.v) { row.v = S.rows[S.rows.indexOf(row) - 1]?.v || ''; pickVol() } if (row === S.rows.at(-1) && x.value) { S.rows.push({ n: '', b: '', v: '' }); line(S.rows.at(-1), S.rows.length - 1) } refresh() }
     x.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const a = [...$('names').querySelectorAll('input')]; a[a.indexOf(x) + 1]?.focus() } }
     $('names').append(x)
   }
+  $('names').append(cell); pickVol()
   f.n.onchange = guess
   f.n.onpaste = e => { // столбик из CRM или таблицы: каждая строка — своя наклейка
     const t = (e.clipboardData?.getData('text') || '').split(/\r?\n/).filter(x => x.trim())
