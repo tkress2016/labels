@@ -34,7 +34,7 @@ a{color:var(--accent)}
 label{display:block;font-size:14px;color:var(--dim);margin-bottom:5px}
 input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:12px;padding:12px 13px;font-size:16px;-webkit-appearance:none}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
-textarea{resize:vertical;min-height:92px;line-height:1.7}
+textarea{resize:vertical;min-height:190px;line-height:1.7}
 .sizes{display:flex;flex-wrap:wrap;gap:8px}
 .sizes button,.plain{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:11px 13px;min-height:46px;font-weight:500}
 .sizes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:rgba(255,107,91,.12);font-weight:600}
@@ -43,7 +43,17 @@ textarea{resize:vertical;min-height:92px;line-height:1.7}
 .go{width:100%;border:0;background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--goink);border-radius:14px;padding:16px;font-weight:700;font-size:18px;min-height:56px;box-shadow:0 6px 18px rgba(255,107,91,.32)}
 .go:active{transform:scale(.99)}
 .go:disabled{background:var(--card2);color:var(--dim);box-shadow:none}
-#view{width:100%;height:auto;display:block;background:#fff;border-radius:10px;image-rendering:pixelated;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#cards{display:grid;gap:12px;margin-bottom:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.card canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}
+.card.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.card .row{margin-top:10px}.card .info{font-size:14px;color:var(--dim)}.card .info b{color:var(--warn);font-weight:600;display:block}.card .info i{color:var(--ok);font-style:normal;font-weight:600;display:block}
+.step{flex:none!important;display:flex;align-items:center;gap:4px}
+.step button{width:46px;height:46px;border:1px solid var(--line);background:var(--card2);border-radius:12px;font-size:22px;line-height:1}
+.step button:disabled{opacity:.4}.step span{min-width:40px;text-align:center;font-weight:600;font-size:18px}
+.foot{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.foot .msg{margin:0 0 10px}
+.ver{text-align:center;color:var(--dim);font-size:13px}
 .msg{border-radius:12px;padding:12px 13px;background:var(--warnbg);color:var(--warn);margin:12px 0 0;font-size:15px}
 .msg:empty{display:none}.msg.ok{background:none;color:var(--ok);padding:6px 0 0}
 .check{display:flex;gap:11px;align-items:center;color:inherit;font-size:16px;margin:14px 0 0;min-height:32px}
@@ -72,7 +82,7 @@ ol{margin:0 0 10px;padding-left:22px}li{margin-bottom:6px}
     <button class="plain" id="copylink">Скопировать адрес страницы</button>
   </section>
   <section>
-    <div class="row"><div id="who">Принтер не подключён</div><button class="plain" id="connect" style="flex:none">Подключить</button></div>
+    <div class="row"><div id="who">Принтер не подключён</div><button class="plain" id="connect" style="flex:none">Подключить</button><button class="plain" id="off" style="flex:none" hidden>Отключить</button></div>
     <div class="msg" id="cmsg" role="status"></div>
   </section>
   <section>
@@ -85,19 +95,30 @@ ol{margin:0 0 10px;padding-left:22px}li{margin-bottom:6px}
   </section>
   <section>
     <h2>Что печатать</h2>
-    <textarea id="text" aria-label="Текст наклейки" placeholder="Текст наклейки"></textarea>
+    <textarea id="text" aria-label="Текст наклейки" placeholder="Названия в столбик, каждое на своей строке" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
+    <button class="plain" id="clear" style="margin-top:10px">Очистить список</button>
     <label class="check" id="listrow"><input type="checkbox" id="list" checked>Каждая строка — отдельная наклейка</label>
-    <canvas id="view" style="margin-top:14px" aria-label="Как будет на наклейке"></canvas>
   </section>
   <section>
     <div class="row" style="margin-bottom:14px">
-      <div><label for="n">Сколько штук</label><input id="n" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
+      <div><label for="n">Штук каждой</label><input id="n" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
       <div><label for="d">Яркость печати</label><select id="d"><option value="1">Светлая</option><option value="2" selected>Обычная</option><option value="3">Тёмная</option></select></div>
     </div>
-    <button class="go" id="go" disabled>Печать</button>
-    <button class="plain" id="stop" hidden style="width:100%;margin-top:10px">Остановить</button>
-    <div class="msg" id="pmsg" role="status"></div>
+    <button class="go" id="show" disabled>Посмотреть наклейки</button>
   </section>
+  <div class="ver" id="ver"></div>
+</div>
+
+<div id="prev" hidden>
+  <section>
+    <div class="row"><div><b id="ptitle"></b><div class="dim">Так они выйдут из принтера</div></div><button class="plain" id="back" style="flex:none">Назад</button></div>
+  </section>
+  <div id="cards"></div>
+  <div class="foot">
+    <div class="msg" id="pmsg" role="status"></div>
+    <button class="go" id="go"></button>
+    <button class="plain" id="stop" hidden style="width:100%;margin-top:10px">Остановить</button>
+  </div>
 </div>
 
 <div id="chip" hidden>
@@ -135,6 +156,7 @@ ol{margin:0 0 10px;padding-left:22px}li{margin-bottom:6px}
 
 <script>
 'use strict'
+const VER = '24.12-3' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
 const $ = id => document.getElementById(id), HEAD = 96, sleep = ms => new Promise(r => setTimeout(r, ms))
 const be = n => [n >> 8 & 255, n & 255], hex = a => Array.from(a, b => b.toString(16).padStart(2, '0').toUpperCase())
 
@@ -248,6 +270,7 @@ function draw(text) {
     let s = SIZE, L = wrapAt(s)
     while (s > 10 && (L.length * s * LH > th || (g.font = font(s), L.some(t => g.measureText(t).width > tw)))) { s--; L = wrapAt(s) }
     g.font = font(s); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'
+    c.small = s < SIZE; c.bad = L.length * s * LH > th || L.some(t => g.measureText(t).width > tw)
     const step = s * LH, y0c = y0 + bh / 2 - (L.length - 1) * step / 2
     L.forEach((t, i) => g.fillText(t, W / 2, y0c + i * step))
   }
@@ -311,23 +334,52 @@ function chipCommand(uid, w, l) {
 function zeroCommand() { const z = tea([0, 0, 0, 0, 0x1C, 0xDF, 0x44, 0x21]); return ['1B:12:34:56:78', pageCmd(5, z.subarray(0, 4)), pageCmd(6, z.subarray(4)), '30:05'].join(',') }
 
 /* ---------- экран ---------- */
-const printer = new Printer(); let busy = false, stop = false
-const SIZES = [[12, 22], [12, 30], [12, 40], [14, 30], [14, 40], [15, 30], [15, 50]]
+const printer = new Printer(); let busy = false, stop = false, jobs = [], jobsKey = ''
+const SIZES = [[12, 40]]
+if (!S.own) { S.w = 12; S.l = 40 }
 const say = (id, t, ok) => { $(id).textContent = t; $(id).classList.toggle('ok', !!ok) }
 const count = () => Math.min(500, Math.max(1, parseInt($('n').value) || 1))
 const goodSize = () => S.w >= 8 && S.w <= 15 && S.l >= 10 && S.l <= 120
+const left = () => jobs.reduce((n, j) => n + j.left, 0)
 function state() {
   const on = !!printer.ch, list = items(), full = list.some(t => t.trim())
   $('who').textContent = on ? printer.model + ' подключён' : 'Принтер не подключён'
-  $('connect').hidden = on
-  $('go').disabled = !on || busy || !full || !goodSize()
-  $('go').textContent = !on ? 'Сначала подключите принтер' : busy ? 'Печатаю…' : 'Печать: ' + list.length * count() + ' шт.'
-  $('stop').hidden = !busy
+  $('connect').hidden = on; $('off').hidden = !on
+  $('show').disabled = !full || !goodSize()
+  $('show').textContent = full ? `Посмотреть наклейки: ${list.length * count()} шт.` : 'Впишите названия'
+  $('ptitle').textContent = 'Наклеек к печати: ' + left()
+  $('go').disabled = busy || (on && !left())
+  if (!busy) $('go').textContent = !on ? 'Подключить принтер' : left() ? `Печать: ${left()} шт.` : 'Всё напечатано'
+  $('stop').hidden = !busy; $('back').hidden = busy
+  jobs.forEach(j => j.show())
+}
+
+/* ---------- просмотр: каждая наклейка ровно та, что уйдёт в принтер. left — сколько осталось напечатать, done — сколько вышло ---------- */
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e }
+function preview() {
+  const list = items(), key = JSON.stringify([list, S.w, S.l, count()]), seen = new Set()
+  if (key !== jobsKey || !left()) { // начатый и не законченный список продолжаем, а не печатаем заново
+    jobsKey = key; say('pmsg', '')
+    jobs = list.map((t, i) => {
+      const cv = draw(t), name = t.trim().replace(/\s+/g, ' ').toLowerCase(), twin = seen.has(name); seen.add(name)
+      const j = { cv, left: cv.bad ? 0 : count(), done: 0, el: el('div', 'card') }
+      const info = el('div', 'info', `№ ${i + 1}`), ok = el('i'), step = el('div', 'step'), minus = el('button', '', '−'), num = el('span'), plus = el('button', '', '+'), row = el('div', 'row')
+      if (cv.bad) info.append(el('b', '', 'Не помещается, сократите название'))
+      else if (cv.small) info.append(el('b', '', 'Длинное название: шрифт мельче остальных'))
+      if (twin) info.append(el('b', '', 'Повтор: такое название уже есть выше'))
+      info.append(ok); minus.setAttribute('aria-label', 'Меньше'); plus.setAttribute('aria-label', 'Больше')
+      minus.onclick = () => { j.left--; state() }; plus.onclick = () => { j.left++; state() }
+      step.append(minus, num, plus); row.append(info, step); j.el.append(cv, row)
+      j.show = () => { num.textContent = j.left; ok.textContent = j.done ? `Напечатано: ${j.done}` : ''; minus.disabled = busy || !j.left; plus.disabled = busy || cv.bad || j.left >= 500 }
+      return j
+    })
+    $('cards').replaceChildren(...jobs.map(j => j.el))
+  }
+  $('print').hidden = true; $('prev').hidden = false; state(); scrollTo(0, 0)
 }
 function refresh() {
   $('sizes').replaceChildren(...SIZES.map(([w, l]) => btn(`${w}×${l}`, !S.own && S.w === w && S.l === l, () => { S.own = false; S.w = w; S.l = l })), btn('Свой', S.own, () => { S.own = true }))
   $('own').hidden = !S.own
-  if (goodSize()) { const c = draw(items()[0] || ''), v = $('view'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0) }
   $('csize').textContent = `${S.w}×${S.l} мм`
   save(); state(); chip()
 }
@@ -340,23 +392,45 @@ function chip() {
   if (ok && whole) $('newchip').textContent = chipCommand(h.match(/../g).map(x => parseInt(x, 16)), S.w, S.l)
 }
 for (const t of ['print', 'chip']) $('t-' + t).onclick = () => { for (const k of ['print', 'chip']) { $(k).hidden = k !== t; $('t-' + k).setAttribute('aria-selected', k === t) } }
-$('connect').onclick = async () => {
-  say('cmsg', ''); $('connect').disabled = true
-  try { await printer.connect() } catch (e) { if (e.name !== 'NotFoundError') say('cmsg', e.message) ; else say('cmsg', 'Принтер не выбран. Включите его, закройте приложение NIIMBOT и попробуйте снова') }
-  $('connect').disabled = false; state()
+async function link(msg, b) {
+  say(msg, ''); b.disabled = true
+  try { await printer.connect() } catch (e) { say(msg, e.name === 'NotFoundError' ? 'Принтер не выбран. Включите его и нажмите ещё раз. Если его нет в списке, он занят другим телефоном: на том нажмите «Отключить» и закройте приложение NIIMBOT' : e.message) }
+  b.disabled = false; state()
 }
+$('connect').onclick = () => link('cmsg', $('connect'))
+$('off').onclick = () => { printer.dev.gatt.disconnect(); printer.ch = null; state() }
+$('show').onclick = preview
+$('back').onclick = () => { $('prev').hidden = true; $('print').hidden = false; scrollTo(0, 0) }
 $('go').onclick = async () => {
   if (busy) return
-  busy = true; stop = false; say('pmsg', ''); let done = 0
-  const jobs = items().map(t => toRows(draw(t))), n = count(), all = jobs.length * n, d = +$('d').value; state()
+  if (!printer.ch) return link('pmsg', $('go'))
+  busy = true; stop = false; say('pmsg', ''); state()
+  const all = left(), d = +$('d').value; let done = 0, lock
+  try { lock = await navigator.wakeLock?.request('screen') } catch { } // чтобы экран не погас посреди печати
   try {
-    for (const rows of jobs) for (let i = 0; i < n; i++) { if (stop) throw Error('Остановлено'); $('go').textContent = `Печатаю ${done + 1} из ${all}`; await printer.label(rows, d); done++ }
-    say('pmsg', `Готово: ${done} шт.`, true)
-  } catch (e) { await printer.end(); say('pmsg', `${e.message}. Напечатано ${done} из ${all}.`) }
+    for (const j of jobs) {
+      if (!j.left) continue
+      j.el.classList.add('now'); j.el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      const rows = toRows(j.cv)
+      while (j.left) { if (stop) throw Error('Остановлено'); $('go').textContent = `Печатаю ${done + 1} из ${all}`; await printer.label(rows, d); j.left--; j.done++; done++; j.show() }
+      j.el.classList.remove('now')
+    }
+    say('pmsg', `Готово: ${done} шт. Если наклейка испортилась, нажмите у неё «+» и напечатайте ещё раз.`, true)
+  } catch (e) {
+    await printer.end()
+    say('pmsg', `${e.message}. Напечатано ${done} из ${all}. ` + (stop ? '' : 'Последнюю наклейку проверьте: если вышла целой, уберите её кнопкой «−». ') + 'Дальше печать пойдёт с этого места.')
+  }
+  jobs.forEach(j => j.el.classList.remove('now')); try { await lock?.release() } catch { }
   busy = false; state()
 }
 $('stop').onclick = () => { stop = true }
 $('list').onchange = refresh
+let sure = 0
+$('clear').onclick = () => { // второе нажатие подтверждает
+  const b = $('clear'), reset = () => { clearTimeout(sure); sure = 0; b.textContent = 'Очистить список' }
+  if (sure) { reset(); $('text').value = S.text = ''; return refresh() }
+  b.textContent = 'Точно очистить?'; sure = setTimeout(reset, 3000)
+}
 $('text').oninput = () => { S.text = $('text').value; refresh() }
 $('n').oninput = state
 $('d').onchange = () => { S.d = +$('d').value; save() }
@@ -367,8 +441,19 @@ document.querySelectorAll('[data-copy]').forEach(b => { b.onclick = () => copy($
 $('copylink').onclick = e => copy(location.href, e.target)
 $('nobt').hidden = !!navigator.bluetooth
 $('zero').textContent = zeroCommand()
+$('ver').textContent = 'Версия ' + VER
 $('text').value = S.text; $('d').value = S.d; $('w').value = S.w; $('l').value = S.l
 refresh()
+
+/* браузер мог оставить старую страницу: сверяемся с сайтом и берём новую */
+async function fresh() {
+  if (busy || !$('prev').hidden || !location.protocol.startsWith('http')) return
+  try {
+    const v = (await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text()).match(/const VER = '([^']+)'/)?.[1]
+    if (v && v !== VER && !busy && $('prev').hidden && !location.search.includes(v)) location.replace(location.pathname + '?v=' + v)
+  } catch { }
+}
+fresh(); document.addEventListener('visibilitychange', () => { if (!document.hidden) fresh() })
 </script>
 </body>
 </html>
