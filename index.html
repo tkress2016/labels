@@ -176,7 +176,7 @@ ol{margin:0 0 8px;padding-left:20px}
 
 <script>
 'use strict'
-const VER = '24.12-12' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
+const VER = '24.12-13' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
 const $ = id => document.getElementById(id), HEAD = 96, sleep = ms => new Promise(r => setTimeout(r, ms))
 const be = n => [n >> 8 & 255, n & 255], hex = a => Array.from(a, b => b.toString(16).padStart(2, '0').toUpperCase())
 
@@ -292,7 +292,11 @@ const title = t => { // «naxos» и «NAXOS» → «Naxos»; если букв�
 const subline = r => [caps(r.b), volume(r.v)].filter(Boolean).join('  ·  ')
 async function labelFonts(rows) {
   const t = rows.map(r => caps(r.n) + title(r.n) + subline(r)).join('') + 'A'
-  const got = await Promise.all(DESIGNS.flatMap(d => [d.n, d.b, d.v, d.s].filter(Boolean).map(f => document.fonts.load(font(f, 20), t)))).catch(() => [[]])
+  const get = () => Promise.all(DESIGNS.flatMap(d => [d.n, d.b, d.v, d.s].filter(Boolean).map(f => document.fonts.load(font(f, 20), t)))).catch(() => [[]])
+  let got = await get()
+  for (let i = 0; i < 3 && got.some(f => !f.length); i++) { // сорвавшийся шрифт браузер сам второй раз не качает: даём файлам новый адрес и пробуем ещё
+    await sleep(500); const css = document.querySelector('style'); css.textContent = css.textContent.replace(/\.woff2(\?\d+)?/g, '.woff2?' + Date.now()); got = await get()
+  }
   if (got.some(f => !f.length)) throw Error('Не загрузился шрифт наклейки. Проверьте интернет и нажмите «Далее» ещё раз')
 }
 /* Q = 1 — точки для принтера (8 на мм). Q = 4 — тот же макет гладко, для экрана: сами точки на экране айфона выглядят рвано. */
