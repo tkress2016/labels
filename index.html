@@ -75,12 +75,12 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 #looks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;max-width:520px}
 #looks button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 4px 2px;font-size:12px;color:var(--dim)}
 #looks button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--accent);font-weight:600}
-#looks canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:5px;margin-bottom:1px}
+#looks img{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:5px;margin-bottom:1px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px}
-.card canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:7px}
+.card img,.card canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:7px}
 .card.now{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.card.off canvas{opacity:.35}
+.card.off img,.card.off canvas{opacity:.35}
 .card .under{margin-top:5px;font-size:12px}
 .card i{color:var(--ok);font-style:normal;font-weight:600}
 .card b{color:var(--warn);font-weight:500}.card .under>span{white-space:nowrap}
@@ -175,7 +175,7 @@ ol{margin:0 0 8px;padding-left:20px}
 
 <script>
 'use strict'
-const VER = '24.12-8' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
+const VER = '24.12-9' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
 const $ = id => document.getElementById(id), HEAD = 96, sleep = ms => new Promise(r => setTimeout(r, ms))
 const be = n => [n >> 8 & 255, n & 255], hex = a => Array.from(a, b => b.toString(16).padStart(2, '0').toUpperCase())
 
@@ -274,10 +274,10 @@ const save = () => { try { localStorage.setItem('nakleyki', JSON.stringify(S)) }
 /* Четыре вида наклейки, размеры сняты с макетов 24.12 (320×96 точек). order — что за чем сверху вниз: n — название, b — бренд, v — объём, s — «БРЕНД  ·  2 ML».
    Название: steps — допустимые размеры в одну строку либо max — наибольший; мельче one переносим на две строки размером до two. */
 const DESIGNS = [
-  { order: 'ns', gap: 11, gap2: 9, between: 5, zone: [11, 85], up: true, n: ['800', 'Label', 0], s: ['500', 'Label', 1, 18], steps: [44, 33], one: 33, two: 33, side: 38 },
-  { order: 'bnv', gap: 9, gap2: 7.5, between: 4, zone: [11, 85], up: true, n: ['800', 'L Montserrat', 0], b: ['700', 'L Montserrat', 0, 18], v: ['700', 'L Montserrat', 1, 14], max: 32, one: 20, two: 23, side: 38 },
+  { order: 'ns', gap: 11, gap2: 8, between: 6, zone: [11, 85], up: true, n: ['800', 'Label', 0], s: ['500', 'Label', 1, 18], steps: [44, 33], one: 33, two: 33, side: 38 },
+  { order: 'bnv', gap: 9, gap2: 7.5, between: 5.5, zone: [11, 85], up: true, n: ['800', 'L Montserrat', 0], b: ['700', 'L Montserrat', 0, 18], v: ['700', 'L Montserrat', 1, 14], max: 32, one: 20, two: 23, side: 38 },
   { order: 'nb', gap: 9, gap2: 8, between: 5, zone: [18, 68], n: ['700', 'L Playfair', 0], b: ['700', 'L Jost', 1.5, 14], v: ['800', 'L Jost', 1, 19], max: 36, one: 22, two: 17, side: 58, frame: 2 },
-  { order: 'bnv', gap: 8, gap2: 5, between: 5, zone: [16, 80], n: ['700', 'L Cinzel', .5], b: ['700', 'L Cinzel', 4, 15], v: ['700', 'L Montserrat', 2, 13], max: 34, one: 20, two: 20, side: 50, frame: 1 }
+  { order: 'bnv', gap: 8, gap2: 5, between: 7.5, zone: [16, 80], n: ['700', 'L Cinzel', .5], b: ['700', 'L Cinzel', 4, 15], v: ['700', 'L Montserrat', 2, 13], max: 34, one: 20, two: 20, side: 50, frame: 1 }
 ]
 const font = ([w, f], z) => `${w} ${z}px "${f}", "Label Cyr", sans-serif`
 const caps = t => (t || '').trim().replace(/\s+/g, ' ').replace(/[`´’]/g, "'").toUpperCase()
@@ -294,13 +294,14 @@ async function labelFonts(rows) {
   const got = await Promise.all(DESIGNS.flatMap(d => [d.n, d.b, d.v, d.s].filter(Boolean).map(f => document.fonts.load(font(f, 20), t)))).catch(() => [[]])
   if (got.some(f => !f.length)) throw Error('Не загрузился шрифт наклейки. Проверьте интернет и нажмите «Далее» ещё раз')
 }
-function draw(row, design = S.design) {
-  const D = DESIGNS[design - 1] || DESIGNS[0], W = Math.round(S.l * 8), H = Math.round(S.w * 8), c = document.createElement('canvas'); c.width = W; c.height = H
-  const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000'
-  const k = Math.min(1, H / HEAD), w = W / k, tw = w - D.side; g.translate(0, (H - HEAD * k) / 2); g.scale(k, k) // дальше всё в точках макета высотой 96
+/* Q = 1 — точки для принтера (8 на мм). Q = 4 — тот же макет гладко, для экрана: сами точки на экране айфона выглядят рвано. */
+function draw(row, design = S.design, Q = 1) {
+  const D = DESIGNS[design - 1] || DESIGNS[0], W = Math.round(S.l * 8), H = Math.round(S.w * 8), c = document.createElement('canvas'); c.width = W * Q; c.height = H * Q
+  const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, W * Q, H * Q); g.fillStyle = '#000'
+  const k = Math.min(1, H / HEAD), w = W / k, tw = w - D.side; g.translate(0, (H - HEAD * k) / 2 * Q); g.scale(k * Q, k * Q) // дальше всё в точках макета высотой 96
   // разрядка вручную: letterSpacing в старых айфонах нет
   const wide = (t, f, z, ls = f[2]) => { g.font = font(f, z); return ls ? [...t].reduce((a, x) => a + g.measureText(x).width + ls, -ls) : g.measureText(t).width }
-  const put = (t, f, z, ls, y) => { let x = (w - wide(t, f, z, ls)) / 2; g.textAlign = 'left'; if (!ls) return g.fillText(t, x, y); for (const ch of t) { g.fillText(ch, x, y); x += g.measureText(ch).width + ls } }
+  const put = (t, f, z, ls, y) => { let x = (w - wide(t, f, z, ls)) / 2; g.textAlign = 'left'; [...t].forEach((ch, i, a) => { const own = g.measureText(ch).width; g.fillText(ch, Math.round(ls ? x : x + g.measureText(a.slice(0, i + 1).join('')).width - own), y); if (ls) x += own + ls }) } // буквы — на целые точки, иначе штрихи выходят разной толщины
   const text = { n: D.up ? caps(row.n) : title(row.n), b: caps(row.b), v: volume(row.v), s: subline(row) }
   const fits = (L, z) => L.every(t => wide(t, D.n, z) <= tw)
 
@@ -333,7 +334,10 @@ function draw(row, design = S.design) {
     g.fillRect(15, 16, w - 30, 1); g.fillRect(15, 74, w - 30, 1); g.fillRect(15, 16, 1, 59); g.fillRect(w - 16, 16, 1, 59)
     if (text.v) { const [, , ls, q] = D.v, a = wide(text.v, D.v, q); g.fillStyle = '#fff'; g.fillRect(Math.round((w - a) / 2 - 10), 72, Math.round(a + 20), 13); g.fillStyle = '#000'; put(text.v, D.v, q, ls, 85) }
   }
-  return mono(c)
+  return Q > 1 ? c : mono(c)
+}
+function view(row, design) { // картинка, а не холст: сотня больших холстов айфону не по памяти
+  const c = draw(row, design, 4), x = el('img'); x.width = c.width; x.height = c.height; x.alt = [row.n, row.b, volume(row.v)].filter(Boolean).join(', '); x.src = c.toDataURL(); c.width = 0; return x
 }
 
 /* серое → чёрно-белое по порогу */
@@ -519,7 +523,7 @@ function screen2(on) { $('print').hidden = $('top').hidden = on; $('prev').hidde
 function looks(row) {
   $('looks').hidden = !row
   if (row) $('looks').replaceChildren(...DESIGNS.map((_, i) => {
-    const b = el('button'); b.append(draw(row, i + 1), String(i + 1)); b.setAttribute('aria-label', 'Дизайн ' + (i + 1)); b.setAttribute('aria-pressed', S.design === i + 1)
+    const b = el('button'); b.append(view(row, i + 1), String(i + 1)); b.setAttribute('aria-label', 'Дизайн ' + (i + 1)); b.setAttribute('aria-pressed', S.design === i + 1)
     b.onclick = () => { if (busy) return; S.design = i + 1; save(); jobs.forEach(j => j.look()); looks(row); state() }
     return b
   }))
@@ -532,13 +536,13 @@ async function preview() {
     jobsKey = key; say('pmsg', '')
     jobs = cvs.map((cv, i) => {
       const it = pdf ? null : list[i], name = it ? caps(it.n) + '|' + subline(it) : '', twin = !!name && seen.has(name); seen.add(name)
-      const j = { cv, left: cv.bad || cv.none ? 0 : count(), done: 0, el: el('div', 'card') }
+      const j = { cv, pic: it ? view(it, S.design) : cv, left: cv.bad || cv.none ? 0 : count(), done: 0, el: el('div', 'card') }
       const ok = el('i'), num = el('span'), step = el('div', 'step'), minus = el('button', '', '−'), plus = el('button', '', '+'), row = el('div', 'under'), nr = el('span', '', i + 1 + ' ')
       nr.append(ok); minus.setAttribute('aria-label', 'Меньше'); plus.setAttribute('aria-label', 'Больше')
       minus.onclick = () => { j.left--; state() }; plus.onclick = () => { j.left++; state() }
-      step.append(minus, num, plus); row.append(nr, step); j.el.append(cv, row)
+      step.append(minus, num, plus); row.append(nr, step); j.el.append(j.pic, row)
       const note = el('b'); nr.append(note)
-      j.look = () => { const x = draw(it); j.cv.replaceWith(x); j.cv = cv = x; if (cv.bad || cv.none) j.left = 0 }
+      j.look = () => { const x = view(it, S.design); j.pic.replaceWith(x); j.pic = x; j.cv = cv = draw(it); if (cv.bad || cv.none) j.left = 0 }
       j.show = () => { note.textContent = cv.none ? 'Нет названия' : cv.bad ? 'Не влезает' : twin ? 'Повтор' : it && !caps(it.b) ? 'Нет бренда' : it && !volume(it.v) ? 'Нет объёма' : cv.small ? 'Мельче' : ''; num.textContent = j.left; ok.textContent = j.done ? '✓ ' + j.done : ''; note.hidden = !!j.done; j.el.classList.toggle('off', !j.left && !j.done); minus.disabled = busy || !j.left; plus.disabled = busy || cv.bad || cv.none || j.left >= 500 }
       return j
     })
