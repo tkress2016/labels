@@ -14,60 +14,66 @@
   --accent:#ff6b5b;--accent2:#ff8f5e;--goink:#fff;--warn:#a3401a;--warnbg:#fbece0;--ok:#1f8a5a
 }
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:520px;background:
-  radial-gradient(130% 70% at 50% 0%, #fdf7ec 0%, var(--bg) 55%, #ede2cf 100%) no-repeat;
-  background-attachment:fixed;min-height:100vh;color:var(--ink);
-  font:16px/1.45 Poppins,-apple-system,system-ui,sans-serif;
-  padding:max(16px,env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:460px;min-height:100vh;color:var(--ink);background:var(--bg);
+  font:14px/1.4 Poppins,-apple-system,system-ui,sans-serif;
+  padding:max(8px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+body.wide{max-width:960px}
 button,input,textarea,select{font:inherit;color:inherit}
-header{text-align:center;margin:6px 0 20px}
-.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:5px 13px;opacity:.95}
-h1{font-size:27px;font-weight:800;letter-spacing:-.4px;margin:12px 0 0}
-h1 b{color:var(--accent);font-weight:800}
-.sub{color:var(--dim);font-size:14px;margin:6px 0 0}
+button{touch-action:manipulation;cursor:pointer}
+header,.bar{display:flex;align-items:center;gap:8px;min-height:44px}
+h1{font-size:19px;font-weight:700;letter-spacing:-.3px;margin:0 auto 0 0}
+h1 b{color:var(--accent)}
 nav{display:none}
-section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px;box-shadow:0 2px 8px rgba(80,60,30,.05)}
-h2{font-size:15px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin:0 0 12px}
-p{margin:0 0 10px}.dim{color:var(--dim);font-size:15px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+h2{font-size:14px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 8px}.dim{color:var(--dim)}
 a{color:var(--accent)}
-.row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}
-label{display:block;font-size:14px;color:var(--dim);margin-bottom:5px}
-input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:12px;padding:12px 13px;font-size:16px;-webkit-appearance:none}
+/* поля ввода — 16px: мельче айфон сам увеличивает страницу при нажатии */
+input[type=text],input[type=number],textarea,select{border:1px solid var(--line);background:var(--bg2);border-radius:9px;padding:4px 8px;height:34px;font-size:16px;-webkit-appearance:none}
+input[type=text]{width:100%}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
-textarea{resize:vertical;min-height:190px;line-height:1.7}
-.sizes{display:flex;flex-wrap:wrap;gap:8px}
-.sizes button,.plain{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:11px 13px;min-height:46px;font-weight:500}
-.sizes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:rgba(255,107,91,.12);font-weight:600}
-.plain:active,.sizes button:active{transform:scale(.98)}
-#who{font-weight:600}
-.go{width:100%;border:0;background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--goink);border-radius:14px;padding:16px;font-weight:700;font-size:18px;min-height:56px;box-shadow:0 6px 18px rgba(255,107,91,.32)}
-.go:active{transform:scale(.99)}
-.go:disabled{background:var(--card2);color:var(--dim);box-shadow:none}
-#cards{display:grid;gap:12px;margin-bottom:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
-.card canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}
-.card.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.card .row{margin-top:10px}.card .info{font-size:14px;color:var(--dim)}.card .info b{color:var(--warn);font-weight:600;display:block}.card .info i{color:var(--ok);font-style:normal;font-weight:600;display:block}
-.step{flex:none!important;display:flex;align-items:center;gap:4px}
-.step button{width:46px;height:46px;border:1px solid var(--line);background:var(--card2);border-radius:12px;font-size:22px;line-height:1}
-.step button:disabled{opacity:.4}.step span{min-width:40px;text-align:center;font-weight:600;font-size:18px}
-.foot{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
-.foot .msg{margin:0 0 10px}
-.ver{text-align:center;color:var(--dim);font-size:13px}
-.msg{border-radius:12px;padding:12px 13px;background:var(--warnbg);color:var(--warn);margin:12px 0 0;font-size:15px}
-.msg:empty{display:none}.msg.ok{background:none;color:var(--ok);padding:6px 0 0}
-.check{display:flex;gap:11px;align-items:center;color:inherit;font-size:16px;margin:14px 0 0;min-height:32px}
-.check input{width:24px;height:24px;flex:none;accent-color:var(--accent)}
-code{display:block;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--bg2);border-radius:10px;padding:10px;max-height:120px;overflow:auto;word-break:break-all;margin:8px 0}
-ol{margin:0 0 10px;padding-left:22px}li{margin-bottom:6px}
+textarea{display:block;width:100%;height:clamp(130px,32vh,320px);resize:none;line-height:1.5;padding:8px 10px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
+.line+.line{border-top:1px solid var(--line)}
+.line input[type=number]{width:64px;text-align:center}
+.line .pair{display:flex;align-items:center;gap:6px}
+.under{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--dim)}
+.sizes{display:flex;gap:6px}
+.sizes button,.plain{border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:0 12px;height:34px;font-weight:500;white-space:nowrap}
+.sizes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:rgba(255,107,91,.1)}
+.link{border:0;background:none;color:var(--dim);padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+#who{font-weight:600;white-space:nowrap}#who::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.go{display:block;width:100%;border:0;background:var(--accent);color:var(--goink);border-radius:12px;height:46px;font-weight:600;font-size:16px}
+.go:active,.plain:active{opacity:.75}
+.go:disabled{background:var(--card2);color:var(--dim)}
+.msg{border-radius:10px;padding:8px 10px;background:var(--warnbg);color:var(--warn);margin:0 0 8px;font-size:13px}
+.msg:empty{display:none}.msg.ok{background:none;color:var(--ok);padding:0}
+.line input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px}
+.card canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:7px}
+.card.now{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card.off canvas{opacity:.35}
+.card .under{margin-top:5px;font-size:12px}
+.card i{color:var(--ok);font-style:normal;font-weight:600}
+.card b{color:var(--warn);font-weight:500}.card .under>span{white-space:nowrap}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--card2)}
+.step button{width:34px;height:30px;border:0;background:none;font-size:18px;line-height:1;padding:0}
+.step button:disabled{opacity:.3}.step span{min-width:20px;text-align:center;font-weight:600;font-size:14px}
+.foot{position:sticky;bottom:0;margin:0 -12px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.foot .row{display:flex;gap:8px}.foot #stop{height:46px;border-radius:12px}
+.ver{text-align:center;color:var(--dim);font-size:11px;margin-top:8px}
+code{display:block;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg2);border-radius:9px;padding:8px;max-height:110px;overflow:auto;word-break:break-all;margin:6px 0}
+ol{margin:0 0 8px;padding-left:20px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header>
-  <span class="badge">Печать с айфона</span>
+<header id="top">
   <h1>Наклейки<b>.</b></h1>
-  <div class="sub">названия ароматов на ленту</div>
+  <span id="who" hidden></span>
+  <button class="plain" id="connect">Подключить принтер</button><button class="plain" id="off" hidden>Отключить</button>
 </header>
 <nav role="tablist" hidden>
   <button role="tab" id="t-print" aria-selected="true">Печать</button>
@@ -77,47 +83,32 @@ ol{margin:0 0 10px;padding-left:22px}li{margin-bottom:6px}
 <div id="print">
   <section id="nobt" hidden>
     <h2>Этот браузер не умеет печатать</h2>
-    <p>Safari и Chrome на айфоне не видят Bluetooth. Поставьте бесплатный браузер Bluefy и откройте эту страницу в нём.</p>
-    <p><a href="https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055">Bluefy в App Store</a></p>
-    <button class="plain" id="copylink">Скопировать адрес страницы</button>
+    <p class="dim">Откройте страницу в бесплатном браузере Bluefy.</p>
+    <a href="https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055">Скачать Bluefy</a> · <button class="link" id="copylink">Скопировать адрес</button>
   </section>
-  <section>
-    <div class="row"><div id="who">Принтер не подключён</div><button class="plain" id="connect" style="flex:none">Подключить</button><button class="plain" id="off" style="flex:none" hidden>Отключить</button></div>
-    <div class="msg" id="cmsg" role="status"></div>
-  </section>
-  <section>
-    <h2>Размер наклейки, мм</h2>
-    <div class="sizes" id="sizes"></div>
-    <div class="row" id="own" hidden style="margin-top:12px">
-      <div><label for="w">Ширина ленты</label><input id="w" type="number" inputmode="decimal" min="8" max="15" step="0.5"></div>
-      <div><label for="l">Длина</label><input id="l" type="number" inputmode="decimal" min="10" max="120" step="0.5"></div>
-    </div>
-  </section>
+  <div class="msg" id="cmsg" role="status"></div>
   <section>
     <h2>Что печатать</h2>
-    <textarea id="text" aria-label="Текст наклейки" placeholder="Названия в столбик, каждое на своей строке" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
-    <button class="plain" id="clear" style="margin-top:10px">Очистить список</button>
-    <label class="check" id="listrow"><input type="checkbox" id="list" checked>Каждая строка — отдельная наклейка</label>
+    <textarea id="text" aria-label="Названия" placeholder="Названия в столбик, каждое на своей строке" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
+    <div class="under"><span id="total"></span><button class="link" id="clear">Очистить</button></div>
   </section>
-  <section>
-    <div class="row" style="margin-bottom:14px">
-      <div><label for="n">Штук каждой</label><input id="n" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
-      <div><label for="d">Яркость печати</label><select id="d"><option value="1">Светлая</option><option value="2" selected>Обычная</option><option value="3">Тёмная</option></select></div>
-    </div>
-    <button class="go" id="show" disabled>Посмотреть наклейки</button>
+  <section style="padding-top:2px;padding-bottom:2px">
+    <div class="line"><span>Размер, мм</span><div class="sizes" id="sizes"></div></div>
+    <div class="line" id="own" hidden><span>Ширина × длина</span><div class="pair"><input id="w" type="number" inputmode="decimal" min="8" max="15" step="0.5" aria-label="Ширина ленты"> × <input id="l" type="number" inputmode="decimal" min="10" max="120" step="0.5" aria-label="Длина"></div></div>
+    <div class="line"><label for="n">Штук каждой</label><input id="n" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
+    <div class="line"><label for="d">Яркость</label><select id="d"><option value="1">Светлая</option><option value="2" selected>Обычная</option><option value="3">Тёмная</option></select></div>
+    <div class="line"><label for="list">Каждая строка — отдельная наклейка</label><input type="checkbox" id="list" checked></div>
   </section>
+  <button class="go" id="show" disabled>Далее</button>
   <div class="ver" id="ver"></div>
 </div>
 
 <div id="prev" hidden>
-  <section>
-    <div class="row"><div><b id="ptitle"></b><div class="dim">Так они выйдут из принтера</div></div><button class="plain" id="back" style="flex:none">Назад</button></div>
-  </section>
+  <div class="bar"><button class="plain" id="back">‹ Назад</button><h1>Всё верно?</h1><span class="dim" id="ptitle"></span></div>
   <div id="cards"></div>
   <div class="foot">
     <div class="msg" id="pmsg" role="status"></div>
-    <button class="go" id="go"></button>
-    <button class="plain" id="stop" hidden style="width:100%;margin-top:10px">Остановить</button>
+    <div class="row"><button class="go" id="go"></button><button class="plain" id="stop" hidden>Стоп</button></div>
   </div>
 </div>
 
@@ -156,7 +147,7 @@ ol{margin:0 0 10px;padding-left:22px}li{margin-bottom:6px}
 
 <script>
 'use strict'
-const VER = '24.12-3' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
+const VER = '24.12-4' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
 const $ = id => document.getElementById(id), HEAD = 96, sleep = ms => new Promise(r => setTimeout(r, ms))
 const be = n => [n >> 8 & 255, n & 255], hex = a => Array.from(a, b => b.toString(16).padStart(2, '0').toUpperCase())
 
@@ -343,11 +334,11 @@ const goodSize = () => S.w >= 8 && S.w <= 15 && S.l >= 10 && S.l <= 120
 const left = () => jobs.reduce((n, j) => n + j.left, 0)
 function state() {
   const on = !!printer.ch, list = items(), full = list.some(t => t.trim())
-  $('who').textContent = on ? printer.model + ' подключён' : 'Принтер не подключён'
+  $('who').textContent = printer.model; $('who').hidden = !on
   $('connect').hidden = on; $('off').hidden = !on
   $('show').disabled = !full || !goodSize()
-  $('show').textContent = full ? `Посмотреть наклейки: ${list.length * count()} шт.` : 'Впишите названия'
-  $('ptitle').textContent = 'Наклеек к печати: ' + left()
+  $('total').textContent = 'Наклеек: ' + (full ? list.length * count() : 0)
+  $('ptitle').textContent = left() + ' шт.'
   $('go').disabled = busy || (on && !left())
   if (!busy) $('go').textContent = !on ? 'Подключить принтер' : left() ? `Печать: ${left()} шт.` : 'Всё напечатано'
   $('stop').hidden = !busy; $('back').hidden = busy
@@ -356,6 +347,7 @@ function state() {
 
 /* ---------- просмотр: каждая наклейка ровно та, что уйдёт в принтер. left — сколько осталось напечатать, done — сколько вышло ---------- */
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e }
+function screen2(on) { $('print').hidden = $('top').hidden = on; $('prev').hidden = !on; document.body.classList.toggle('wide', on); state(); scrollTo(0, 0) }
 function preview() {
   const list = items(), key = JSON.stringify([list, S.w, S.l, count()]), seen = new Set()
   if (key !== jobsKey || !left()) { // начатый и не законченный список продолжаем, а не печатаем заново
@@ -363,19 +355,17 @@ function preview() {
     jobs = list.map((t, i) => {
       const cv = draw(t), name = t.trim().replace(/\s+/g, ' ').toLowerCase(), twin = seen.has(name); seen.add(name)
       const j = { cv, left: cv.bad ? 0 : count(), done: 0, el: el('div', 'card') }
-      const info = el('div', 'info', `№ ${i + 1}`), ok = el('i'), step = el('div', 'step'), minus = el('button', '', '−'), num = el('span'), plus = el('button', '', '+'), row = el('div', 'row')
-      if (cv.bad) info.append(el('b', '', 'Не помещается, сократите название'))
-      else if (cv.small) info.append(el('b', '', 'Длинное название: шрифт мельче остальных'))
-      if (twin) info.append(el('b', '', 'Повтор: такое название уже есть выше'))
-      info.append(ok); minus.setAttribute('aria-label', 'Меньше'); plus.setAttribute('aria-label', 'Больше')
+      const ok = el('i'), num = el('span'), step = el('div', 'step'), minus = el('button', '', '−'), plus = el('button', '', '+'), row = el('div', 'under'), nr = el('span', '', i + 1 + ' ')
+      nr.append(ok); minus.setAttribute('aria-label', 'Меньше'); plus.setAttribute('aria-label', 'Больше')
       minus.onclick = () => { j.left--; state() }; plus.onclick = () => { j.left++; state() }
-      step.append(minus, num, plus); row.append(info, step); j.el.append(cv, row)
-      j.show = () => { num.textContent = j.left; ok.textContent = j.done ? `Напечатано: ${j.done}` : ''; minus.disabled = busy || !j.left; plus.disabled = busy || cv.bad || j.left >= 500 }
+      step.append(minus, num, plus); row.append(nr, step); j.el.append(cv, row)
+      const note = el('b', '', cv.bad ? 'Не влезает' : twin ? 'Повтор' : cv.small ? 'Мельче' : ''); nr.append(note)
+      j.show = () => { num.textContent = j.left; ok.textContent = j.done ? '✓ ' + j.done : ''; note.hidden = !!j.done; j.el.classList.toggle('off', !j.left && !j.done); minus.disabled = busy || !j.left; plus.disabled = busy || cv.bad || j.left >= 500 }
       return j
     })
     $('cards').replaceChildren(...jobs.map(j => j.el))
   }
-  $('print').hidden = true; $('prev').hidden = false; state(); scrollTo(0, 0)
+  screen2(true)
 }
 function refresh() {
   $('sizes').replaceChildren(...SIZES.map(([w, l]) => btn(`${w}×${l}`, !S.own && S.w === w && S.l === l, () => { S.own = false; S.w = w; S.l = l })), btn('Свой', S.own, () => { S.own = true }))
@@ -400,7 +390,7 @@ async function link(msg, b) {
 $('connect').onclick = () => link('cmsg', $('connect'))
 $('off').onclick = () => { printer.dev.gatt.disconnect(); printer.ch = null; state() }
 $('show').onclick = preview
-$('back').onclick = () => { $('prev').hidden = true; $('print').hidden = false; scrollTo(0, 0) }
+$('back').onclick = () => screen2(false)
 $('go').onclick = async () => {
   if (busy) return
   if (!printer.ch) return link('pmsg', $('go'))
@@ -427,7 +417,7 @@ $('stop').onclick = () => { stop = true }
 $('list').onchange = refresh
 let sure = 0
 $('clear').onclick = () => { // второе нажатие подтверждает
-  const b = $('clear'), reset = () => { clearTimeout(sure); sure = 0; b.textContent = 'Очистить список' }
+  const b = $('clear'), reset = () => { clearTimeout(sure); sure = 0; b.textContent = 'Очистить' }
   if (sure) { reset(); $('text').value = S.text = ''; return refresh() }
   b.textContent = 'Точно очистить?'; sure = setTimeout(reset, 3000)
 }
