@@ -243,11 +243,21 @@ function draw(text) {
     g.save(); g.translate(W / 2, H / 2); if (turn) g.rotate(-Math.PI / 2)
     g.imageSmoothingQuality = 'high'; g.drawImage(pic, -pic.width * k / 2, -pic.height * k / 2, pic.width * k, pic.height * k); g.restore()
   } else if (text.trim()) {
-    const t = text.trim().replace(/\s+/g, ' '), font = s => `${s}px "Times New Roman", Times, serif` // Times New Roman, одна строка, под длину наклейки
-    let lo = 6, hi = 32 // стандарт pt32; длинное имя само уменьшится в одну строку
-    while (hi - lo > .5) { const m = (lo + hi) / 2; g.font = font(m); g.measureText(t).width <= bw && m * 1.2 <= bh ? lo = m : hi = m }
-    g.font = font(lo); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    g.fillText(t, W / 2, y0 + bh / 2 + lo * .04)
+    // Единые правила наклейки: Times New Roman, фиксированный размер, поля слева/справа,
+    // межстрочный интервал, перенос по словам. Мельчит только если имя не влезает даже переносами.
+    const font = s => `${s}px "Times New Roman", Times, serif`
+    const SIZE = 30, LH = 1.3, mx = 14           // размер, межстрочный, боковые поля (px; 8px = 1 мм)
+    const tw = W - mx * 2, th = bh - 6           // рабочая ширина и высота с полями
+    const wrapAt = s => { g.font = font(s); const out = []
+      for (const par of text.split('\n')) { let cur = ''
+        for (const w of par.trim().split(/\s+/).filter(Boolean)) { const t = cur ? cur + ' ' + w : w; cur && g.measureText(t).width > tw ? (out.push(cur), cur = w) : (cur = t) }
+        if (cur) out.push(cur) }
+      return out.length ? out : [''] }
+    let s = SIZE, L = wrapAt(s)
+    while (s > 10 && (L.length * s * LH > th || (g.font = font(s), L.some(t => g.measureText(t).width > tw)))) { s--; L = wrapAt(s) }
+    g.font = font(s); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'
+    const step = s * LH, y0c = y0 + bh / 2 - (L.length - 1) * step / 2
+    L.forEach((t, i) => g.fillText(t, W / 2, y0c + i * step))
   }
   return mono(c)
 }
