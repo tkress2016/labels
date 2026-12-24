@@ -238,7 +238,7 @@ function draw(text) {
     // Единые правила наклейки: Times New Roman, фиксированный размер, поля слева/справа,
     // межстрочный интервал, перенос по словам. Мельчит только если имя не влезает даже переносами.
     const font = s => `${s}px "Times New Roman", Times, serif`
-    const SIZE = 30, LH = 1.3, mx = 14           // размер, межстрочный, боковые поля (px; 8px = 1 мм)
+    const SIZE = 23, LH = 1.3, mx = 14           // размер, межстрочный, боковые поля (px; 8px = 1 мм)
     const tw = W - mx * 2, th = bh - 6           // рабочая ширина и высота с полями
     const wrapAt = s => { g.font = font(s); const out = []
       for (const par of text.split('\n')) { let cur = ''
@@ -267,8 +267,9 @@ function mono(c) {
 /* поворот под подачу: начало текста выходит первым, печатаются средние 12 мм */
 function toRows(c) {
   const { width: W, height: H } = c, d = c.getContext('2d').getImageData(0, 0, W, H).data, pad = (HEAD - H) / 2 | 0, rows = []
+  const up = /^B18/.test(printer.model) ? 0 : 11 // D110 печатает на 1,4 мм ниже центра (замер по фото 24.12)
   for (let x = 0; x < W; x++) { const r = Array(12).fill(0)
-    for (let y = 0; y < H; y++) if (!d[(y * W + x) * 4]) { const k = HEAD - 1 - (y + pad); if (k >= 0 && k < HEAD) r[k >> 3] |= 128 >> (k & 7) }
+    for (let y = 0; y < H; y++) if (!d[(y * W + x) * 4]) { const k = HEAD - 1 - (y + pad - up); if (k >= 0 && k < HEAD) r[k >> 3] |= 128 >> (k & 7) }
     rows.push(r) }
   return rows
 }
