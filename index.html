@@ -114,8 +114,8 @@ ol{margin:0 0 8px;padding-left:20px}
   </section>
   <div class="msg" id="cmsg" role="status"></div>
   <section>
-    <div class="head"><h2>Что печатать</h2><button class="plain" id="pick">Открыть PDF</button></div>
-    <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+    <div class="head"><h2>Что печатать</h2><button class="plain" id="pick">Открыть файл</button></div>
+    <input type="file" id="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx,text/csv,.csv,text/plain,.txt" multiple hidden>
     <div class="file" id="pdfrow" hidden><span>PDF</span><b id="pname"></b><button class="link" id="unpdf">Убрать</button></div>
     <div class="names" id="names"></div>
     <div class="under"><span id="total"></span><button class="link" id="clear">Очистить</button></div>
@@ -133,6 +133,7 @@ ol{margin:0 0 8px;padding-left:20px}
 <div id="prev" hidden>
   <div class="bar"><button class="plain" id="back">‹ Назад</button><h1>Всё верно?</h1><span class="dim" id="ptitle"></span></div>
   <div id="looks" role="group" aria-label="Дизайн наклейки"></div>
+  <div class="line" id="allvol"><span>Объём всем, мл</span><div class="sizes" id="vols"></div></div>
   <div id="cards"></div>
   <div class="foot">
     <div class="msg" id="pmsg" role="status"></div>
@@ -175,7 +176,7 @@ ol{margin:0 0 8px;padding-left:20px}
 
 <script>
 'use strict'
-const VER = '24.12-11' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
+const VER = '24.12-12' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
 const $ = id => document.getElementById(id), HEAD = 96, sleep = ms => new Promise(r => setTimeout(r, ms))
 const be = n => [n >> 8 & 255, n & 255], hex = a => Array.from(a, b => b.toString(16).padStart(2, '0').toUpperCase())
 
@@ -364,10 +365,10 @@ function toRows(c) {
 const items = () => S.rows.filter(r => r.n.trim() || r.b.trim())
 
 /* ---------- разбор строки «Xerjoff Naxos 2 ml» или «Naxos, Xerjoff, 2» ---------- */
-const BRANDS = `Acqua di Parma|Ajmal|Amouage|Annayake|Armani|Atelier Cologne|Attar|Azzaro|BDK Parfums|Boadicea The Victorious|Bond No 9|Bottega Veneta|Burberry|Bvlgari|By Kilian|Byredo|Calvin Klein|Carner Barcelona|Carolina Herrera|Cartier|Chanel|Chloe|Clive Christian|Creed|Diptyque|Dior|Christian Dior|Dolce & Gabbana|Escada|Escentric Molecules|Essential Parfums|Etat Libre d'Orange|Ex Nihilo|Fendi|Floraiku|Francis Kurkdjian|Maison Francis Kurkdjian|Frank Boclet|Frederic Malle|Genyum|Giorgio Armani|Givenchy|Gritti|Gucci|Guerlain|Guy Laroche|HFC|Haute Fragrance Company|Hermes|Hugo Boss|Initio|Initio Parfums Prives|Issey Miyake|Jean Paul Gaultier|Jo Malone|Juliette Has A Gun|Kajal|Kenzo|Kilian|L'Artisan Parfumeur|Lacoste|Lancome|Lattafa|Le Labo|Loewe|Louis Vuitton|Maison Crivelli|Maison Margiela|Mancera|Marc Jacobs|Marc-Antoine Barrois|Matiere Premiere|Memo|Memo Paris|Miu Miu|Montale|Montblanc|Moschino|Narciso Rodriguez|Nasomatto|Nishane|Ormonde Jayne|Orto Parisi|Paco Rabanne|Parfums De Marly|Penhaligon's|Philipp Plein|Prada|Ralph Lauren|Richard|Roja|Roja Dove|Roja Parfums|Salvatore Ferragamo|Serge Lutens|Sospiro|Tiffany|Thomas Kosmala|Tiziana Terenzi|Tom Ford|Trussardi|V Canto|Valentino|Van Cleef|Van Cleef & Arpels|Versace|Viktor & Rolf|Vilhelm Parfumerie|Xerjoff|Yves Saint Laurent|YSL|Zadig & Voltaire|Zarkoperfume|Zielinski`.split('|')
+const BRANDS = `Acqua di Parma|Ajmal|Amouage|Annayake|Armani|Atelier Cologne|Attar|Attar Collection|Azzaro|BDK Parfums|Boadicea The Victorious|Bond No 9|Bottega Veneta|Brunello Cucinelli|Burberry|Bvlgari|By Kilian|Byredo|Calvin Klein|Carner Barcelona|Carolina Herrera|Cartier|Chanel|Chloe|Clive Christian|Creed|Diptyque|Dior|Christian Dior|Dolce & Gabbana|Escada|Escentric Molecules|Essential Parfums|Etat Libre d'Orange|Ex Nihilo|Fendi|Floraiku|Francis Kurkdjian|Maison Francis Kurkdjian|Frank Boclet|Frederic Malle|Genyum|Giorgio Armani|Givenchy|Gritti|Gucci|Guerlain|Guy Laroche|HFC|Haute Fragrance Company|Hermes|Hugo Boss|Initio|Initio Parfums Prives|Issey Miyake|Jean Paul Gaultier|Jo Malone|Juliette Has A Gun|Kajal|Kenzo|Kilian|L'Artisan Parfumeur|Lacoste|Lancome|Lattafa|Le Labo|Loewe|Louis Vuitton|Maison Crivelli|Maison Margiela|Mancera|Marc Jacobs|Marc-Antoine Barrois|Matiere Premiere|Memo|Memo Paris|Miu Miu|Montale|Montblanc|Moschino|Narciso Rodriguez|Nasomatto|Nishane|Ormonde Jayne|Orto Parisi|Paco Rabanne|Parfums De Marly|Penhaligon's|Philipp Plein|Prada|Ralph Lauren|Richard|Roja|Roja Dove|Roja Parfums|Salvatore Ferragamo|Serge Lutens|Sospiro|Tiffany|Thomas Kosmala|Tiziana Terenzi|Tom Ford|Trussardi|V Canto|Valentino|Van Cleef|Van Cleef & Arpels|Versace|Viktor & Rolf|Vilhelm Parfumerie|Xerjoff|Yves Saint Laurent|YSL|Zadig & Voltaire|Zarkoperfume|Zielinski`.split('|')
 const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f'’`´]/g, '').replace(/[-\s]+/g, ' ').trim().toLowerCase()
 const BRANDSET = new Map(BRANDS.map(b => [plain(b), b]))
-function parse(line) { const p = split(line); p.v = p.v.replace(',', '.'); return p }
+function parse(line) { const p = split(line.replace(/(^|\s)распив(?=\s|$)/gi, ' ')); p.v = p.v.replace(',', '.'); if (!p.b && /^aqua allegoria\b/i.test(p.n)) p.b = 'Guerlain'; if (p.b === 'Dior' && /^homme\b/i.test(p.n)) p.n = 'Dior ' + p.n; return p }
 function split(line) {
   let t = line.trim().replace(/^\d+[.)]\s+/, ''), v = ''
   t = t.replace(/(^|[\s,;·•|–—-])(\d+(?:[.,]\d+)?)\s*(?:ml|мл)(?![a-zа-яё])\.?/i, (_, a, n) => { v = n; return a }).replace(/^[\s,;·•|–—-]+|[\s,;·•|–—-]+$/g, '')
@@ -377,12 +378,56 @@ function split(line) {
     if (!v && parts.length > 2 && /^\d+([.,]\d+)?$/.test(parts.at(-1))) v = parts.pop()
     const i = parts.findIndex(known)
     if (i >= 0) return { b: parts.splice(i, 1)[0], n: parts.join(' '), v }
+    const w = t.split(/\s+/) // запятая внутри названия: «Kilian Love, Don't Be Shy»
+    for (let k = w.length - 1; k > 0; k--) if (known(w.slice(0, k).join(' '))) return { b: w.slice(0, k).join(' '), n: w.slice(k).join(' '), v }
     if (/[,;·•|\t]/.test(t)) return { n: parts[0], b: parts.slice(1).join(' '), v }
   }
   const w = t.split(/\s+/)
   for (let k = w.length - 1; k > 0; k--) if (known(w.slice(0, k).join(' '))) return { b: w.slice(0, k).join(' '), n: w.slice(k).join(' '), v }
   for (let k = 1; k < w.length; k++) if (known(w.slice(k).join(' ')) && !/^(by|de|di|du|pour|of|for|the|and|&|\+)$/i.test(w[k - 1])) return { b: w.slice(k).join(' '), n: w.slice(0, k).join(' '), v }
   return { n: t, b: '', v }
+}
+
+/* ---------- список из файла: Excel (.xlsx) или текст, строка — наклейка ---------- */
+const BIG = '12' // в списке логиста объём не пишут, когда он самый большой (его слово 24.12)
+const fromLine = x => { const p = parse(x); return { ...p, b: p.b || S.known[plain(p.n)] || '', v: p.v || BIG } }
+async function unzip(buf) { // xlsx — это zip; возвращаем функцию «имя файла → текст»
+  const d = new DataView(buf), u = new Uint8Array(buf), at = {}; let e = buf.byteLength - 22
+  while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--
+  if (e < 0) throw Error('zip')
+  for (let i = d.getUint16(e + 10, true), p = d.getUint32(e + 16, true); i--;) {
+    const n = d.getUint16(p + 28, true)
+    at[new TextDecoder().decode(u.subarray(p + 46, p + 46 + n))] = [d.getUint16(p + 10, true), d.getUint32(p + 20, true), d.getUint32(p + 42, true)]
+    p += 46 + n + d.getUint16(p + 30, true) + d.getUint16(p + 32, true)
+  }
+  return async name => {
+    if (!at[name]) return ''
+    const [how, size, o] = at[name], from = o + 30 + d.getUint16(o + 26, true) + d.getUint16(o + 28, true), body = new Blob([u.subarray(from, from + size)])
+    return how ? new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : body.text()
+  }
+}
+async function xlsxLines(buf) {
+  const read = await unzip(buf), xml = async n => new DOMParser().parseFromString(await read(n) || '<x/>', 'text/xml'), all = (x, t) => [...x.getElementsByTagNameNS('*', t)]
+  const text = x => all(x, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('')
+  const id = all(await xml('xl/workbook.xml'), 'sheet')[0]?.getAttribute('r:id') // первый лист книги
+  const to = all(await xml('xl/_rels/workbook.xml.rels'), 'Relationship').find(x => x.getAttribute('Id') === id)?.getAttribute('Target')
+  if (!to) throw Error('лист')
+  const words = all(await xml('xl/sharedStrings.xml'), 'si').map(text)
+  return all(await xml(to[0] === '/' ? to.slice(1) : 'xl/' + to), 'row').map(row => all(row, 'c').map(c => {
+    const t = c.getAttribute('t'), v = all(c, 'v')[0]?.textContent ?? ''
+    return (t === 's' ? words[+v] : t === 'inlineStr' ? text(c) : v).replace(/\s+/g, ' ').trim()
+  }).filter(Boolean).join('\t'))
+}
+async function openList(files) {
+  const out = []
+  for (const f of files) {
+    let lines
+    try { lines = /\.(csv|txt)$/i.test(f.name) ? (await f.text()).replace(/^\uFEFF/, '').split(/\r?\n/).map(x => x.replace(/"/g, '')) : await xlsxLines(await f.arrayBuffer()) }
+    catch { throw Error(`«${f.name}» не открылся. Подходят Excel (.xlsx), текст и PDF. Или скопируйте столбик и вставьте в первое поле «Название»`) }
+    out.push(...lines.filter(x => x.trim()))
+  }
+  if (!out.length) throw Error('В файле нет ни одной строки')
+  return out.map(fromLine)
 }
 
 /* ---------- PDF: одна страница — одна наклейка, страница строго размером с наклейку, лёжа; другие файлы не принимаем ---------- */
@@ -520,7 +565,7 @@ function state() {
   $('show').disabled = opening || !full || !goodSize(); $('pick').disabled = opening
   if (!opening) $('show').textContent = 'Далее'
   $('pdfrow').hidden = !pdf; $('names').hidden = $('clear').hidden = !!pdf
-  $('pname').textContent = pdf ? pdf.name : ''; $('pick').textContent = pdf ? 'Другой PDF' : 'Открыть PDF'
+  $('pname').textContent = pdf ? pdf.name : ''; $('pick').textContent = pdf ? 'Другой файл' : 'Открыть файл'
   $('total').textContent = 'Наклеек: ' + (full ? list.length * count() : 0)
   $('ptitle').textContent = left() + ' шт.'
   $('go').disabled = busy || (on && !left())
@@ -541,8 +586,18 @@ function looks(row) {
     return b
   }))
 }
+const listKey = () => JSON.stringify([pdf ? pdf.id : items(), S.w, S.l, count()])
+/* один объём всему списку: например, 2 мл, когда печатают пробники */
+function volAll() {
+  const list = pdf ? [] : items(); $('allvol').hidden = !list.length
+  $('vols').replaceChildren(...VOLS.map(v => {
+    const b = el('button', '', v); b.setAttribute('aria-pressed', list.every(r => r.v === v))
+    b.onclick = () => { if (busy) return; const same = jobsKey === listKey(); list.forEach(r => { r.v = v }); if (same) jobsKey = listKey(); save(); jobs.forEach(j => j.look()); looks(list[0]); volAll(); table(); state() }
+    return b
+  }))
+}
 async function preview() {
-  const list = pdf ? pdf.pages : items(), key = JSON.stringify([pdf ? pdf.id : list, S.w, S.l, count()]), seen = new Set()
+  const list = pdf ? pdf.pages : items(), key = listKey(), seen = new Set()
   if (key !== jobsKey || !left()) { // начатый и не законченный список продолжаем, а не печатаем заново
     if (!pdf) { await labelFonts(list); for (const r of list) if (r.n.trim() && r.b.trim()) { delete S.known[plain(r.n)]; S.known[plain(r.n)] = r.b.trim() } S.known = Object.fromEntries(Object.entries(S.known).slice(-300)); save() }
     const cvs = pdf ? await pdfLabels() : list.map(x => draw(x))
@@ -561,7 +616,7 @@ async function preview() {
     })
     $('cards').replaceChildren(...jobs.map(j => j.el))
   }
-  looks(pdf ? null : list[0]); screen2(true)
+  looks(pdf ? null : list[0]); volAll(); screen2(true)
 }
 function refresh() {
   $('sizes').replaceChildren(...SIZES.map(([w, l]) => btn(`${w}×${l}`, !S.own && S.w === w && S.l === l, () => { S.own = false; S.w = w; S.l = l })), btn('Свой', S.own, () => { S.own = true }))
@@ -595,7 +650,13 @@ $('show').onclick = () => busyWith('Готовлю наклейки', preview)
 $('pick').onclick = () => { pdfLib().catch(() => { }); $('file').click() }
 $('file').onchange = async e => {
   const files = [...e.target.files]; if (!files.length) return
-  await busyWith('Открываю PDF', async () => { pdf = await openPdf(files); await preview() })
+  await busyWith('Открываю файл', async () => {
+    const pdfs = files.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf')
+    if (pdfs.length && pdfs.length < files.length) throw Error('Откройте PDF и список по отдельности')
+    if (pdfs.length) pdf = await openPdf(files)
+    else { const rows = await openList(files); pdf = null; S.rows = rows; table(); refresh() } // список из файла заменяет прежний
+    await preview()
+  })
   $('file').value = ''
 }
 $('unpdf').onclick = () => { pdf = null; say('cmsg', ''); refresh() }
@@ -662,6 +723,7 @@ function line(row, i) {
   for (const k of ['n', 'b']) {
     const x = f[k] = el('input'); x.type = 'text'; x.value = row[k]; x.autocomplete = 'off'; x.spellcheck = false; x.setAttribute('autocorrect', 'off'); x.autocapitalize = 'words'; x.enterKeyHint = 'next'
     x.setAttribute('aria-label', `${{ n: 'Название', b: 'Бренд' }[k]}, строка ${i + 1}`)
+    if (k === 'n' && !i && S.rows.every(r => !r.n && !r.b)) x.placeholder = 'Сюда список'
     x.oninput = () => { row[k] = x.value; if (x.value && !row.v) { row.v = S.rows[S.rows.indexOf(row) - 1]?.v || ''; pickVol() } if (row === S.rows.at(-1) && x.value) { S.rows.push({ n: '', b: '', v: '' }); line(S.rows.at(-1), S.rows.length - 1) } refresh() }
     x.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const a = [...$('names').querySelectorAll('input')]; a[a.indexOf(x) + 1]?.focus() } }
     $('names').append(x)
@@ -672,7 +734,7 @@ function line(row, i) {
     const t = (e.clipboardData?.getData('text') || '').split(/\r?\n/).filter(x => x.trim())
     if (t.length < 2 && !/\t/.test(t[0] || '')) return void setTimeout(() => f.n.onchange())
     e.preventDefault()
-    const at = S.rows.indexOf(row), add = t.map(x => { const p = parse(x); return { ...p, b: p.b || S.known[plain(p.n)] || '' } })
+    const at = S.rows.indexOf(row), add = t.map(fromLine)
     S.rows.splice(row.n.trim() ? at + 1 : at, row.n.trim() ? 0 : 1, ...add); table(); refresh()
   }
 }
