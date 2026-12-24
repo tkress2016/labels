@@ -9,6 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Label";font-weight:500;src:url(lib/barlow-500-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Label";font-weight:500;src:url(lib/barlow-500-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Label";font-weight:800;src:url(lib/barlow-800-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Label";font-weight:800;src:url(lib/barlow-800-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Label Cyr";font-weight:1 1000;src:url(lib/sofia-cyrillic.woff2) format("woff2");unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
 :root{
   --bg:#f4ecdd;--bg2:#fffbf3;--card:#fffdf8;--card2:#f1e8d6;--ink:#2b241c;--dim:#8c8173;--line:#e8dcc7;
   --accent:#ff6b5b;--accent2:#ff8f5e;--goink:#fff;--warn:#a3401a;--warnbg:#fbece0;--ok:#1f8a5a
@@ -19,7 +24,7 @@ body{margin:0 auto;max-width:460px;min-height:100vh;color:var(--ink);background:
   font:14px/1.4 Poppins,-apple-system,system-ui,sans-serif;
   padding:max(8px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
 body.wide{max-width:960px}
-button,input,textarea,select{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 button{touch-action:manipulation;cursor:pointer}
 header,.bar{display:flex;align-items:center;gap:8px;min-height:44px}
 h1{font-size:19px;font-weight:700;letter-spacing:-.3px;margin:0 auto 0 0}
@@ -30,10 +35,9 @@ h2{font-size:14px;font-weight:600;margin:0 0 6px}
 p{margin:0 0 8px}.dim{color:var(--dim)}
 a{color:var(--accent)}
 /* поля ввода — 16px: мельче айфон сам увеличивает страницу при нажатии */
-input[type=text],input[type=number],textarea,select{border:1px solid var(--line);background:var(--bg2);border-radius:9px;padding:4px 8px;height:34px;font-size:16px;-webkit-appearance:none}
+input[type=text],input[type=number],select{border:1px solid var(--line);background:var(--bg2);border-radius:9px;padding:4px 8px;height:34px;font-size:16px;-webkit-appearance:none}
 input[type=text]{width:100%}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
-textarea{display:block;width:100%;height:clamp(130px,32vh,320px);resize:none;line-height:1.5;padding:8px 10px}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
 .line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
 .line+.line{border-top:1px solid var(--line)}
 .line input[type=number]{width:64px;text-align:center}
@@ -43,6 +47,9 @@ textarea{display:block;width:100%;height:clamp(130px,32vh,320px);resize:none;lin
 .file{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:6px 10px}
 .file span{background:var(--accent);color:var(--goink);border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700}
 .file b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 46px;gap:6px}
+.names small{color:var(--dim);font-size:12px;padding-left:2px}
+.names input[type=text]{height:38px;padding:4px 8px}.names input:nth-child(3n){text-align:center;padding:4px 2px}
 .sizes{display:flex;gap:6px}
 .sizes button,.plain{border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:0 12px;height:34px;font-weight:500;white-space:nowrap}
 .sizes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:rgba(255,107,91,.1)}
@@ -95,7 +102,7 @@ ol{margin:0 0 8px;padding-left:20px}
     <div class="head"><h2>Что печатать</h2><button class="plain" id="pick">Открыть PDF</button></div>
     <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
     <div class="file" id="pdfrow" hidden><span>PDF</span><b id="pname"></b><button class="link" id="unpdf">Убрать</button></div>
-    <textarea id="text" aria-label="Названия" placeholder="Названия в столбик, каждое на своей строке" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
+    <div class="names" id="names"></div>
     <div class="under"><span id="total"></span><button class="link" id="clear">Очистить</button></div>
   </section>
   <section style="padding-top:2px;padding-bottom:2px">
@@ -103,10 +110,9 @@ ol{margin:0 0 8px;padding-left:20px}
     <div class="line" id="own" hidden><span>Ширина × длина</span><div class="pair"><input id="w" type="number" inputmode="decimal" min="8" max="15" step="0.5" aria-label="Ширина ленты"> × <input id="l" type="number" inputmode="decimal" min="10" max="120" step="0.5" aria-label="Длина"></div></div>
     <div class="line"><label for="n">Штук каждой</label><input id="n" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
     <div class="line"><label for="d">Яркость</label><select id="d"><option value="1">Светлая</option><option value="2" selected>Обычная</option><option value="3">Тёмная</option></select></div>
-    <div class="line" id="listrow"><label for="list">Каждая строка — отдельная наклейка</label><input type="checkbox" id="list" checked></div>
   </section>
-  <button class="go" id="show" disabled>Далее</button>
   <div class="ver" id="ver"></div>
+  <div class="foot" style="margin-top:8px"><button class="go" id="show" disabled>Далее</button></div>
 </div>
 
 <div id="prev" hidden>
@@ -153,7 +159,7 @@ ol{margin:0 0 8px;padding-left:20px}
 
 <script>
 'use strict'
-const VER = '24.12-5' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
+const VER = '24.12-6' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
 const $ = id => document.getElementById(id), HEAD = 96, sleep = ms => new Promise(r => setTimeout(r, ms))
 const be = n => [n >> 8 & 255, n & 255], hex = a => Array.from(a, b => b.toString(16).padStart(2, '0').toUpperCase())
 
@@ -246,30 +252,46 @@ function rowPackets(rows) {
 
 /* ---------- макет ---------- */
 const store = JSON.parse(localStorage.getItem('nakleyki') || '{}')
-const S = { w: 12, l: 40, own: false, d: 2, text: '', ...store }
+const S = { w: 12, l: 40, own: false, d: 2, rows: [], known: {}, ...store } // rows: n — название, b — бренд, v — объём; known — бренд к уже печатавшимся названиям
 const save = () => { try { localStorage.setItem('nakleyki', JSON.stringify(S)) } catch { } }
 
-function draw(text) {
+/* Вид наклейки — макет № 1: название крупно, под ним «БРЕНД  ·  2 ML». Точки сняты с макета 24.12: 44 и 33 — размеры названия, 18 — строка бренда. */
+const NAME = s => `800 ${s}px Label, "Label Cyr", sans-serif`, SUB = s => `500 ${s}px Label, "Label Cyr", sans-serif`
+const caps = t => (t || '').trim().replace(/\s+/g, ' ').replace(/[`´’]/g, "'").toUpperCase()
+const volume = v => { const t = caps(v), m = t.match(/^(\d+(?:[.,]\d+)?)\s*(?:ML|МЛ)?\.?$/); return m ? m[1].replace(',', '.') + ' ML' : t }
+const subline = r => [caps(r.b), volume(r.v)].filter(Boolean).join('  ·  ')
+async function labelFonts(rows) {
+  const t = rows.map(r => caps(r.n) + subline(r)).join('') + 'A'
+  const got = await Promise.all([document.fonts.load(NAME(44), t), document.fonts.load(SUB(18), t)]).catch(() => [[], []])
+  if (got.some(f => !f.length)) throw Error('Не загрузился шрифт наклейки. Проверьте интернет и нажмите «Далее» ещё раз')
+}
+function draw(row) {
   const W = Math.round(S.l * 8), H = Math.round(S.w * 8), c = document.createElement('canvas'); c.width = W; c.height = H
   const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H)
-  const vis = Math.min(H, HEAD), x0 = 10, y0 = (H - vis) / 2 + 4, bh = vis - 8
-  if (text.trim()) {
-    // Единые правила наклейки: Times New Roman, фиксированный размер, поля слева/справа,
-    // межстрочный интервал, перенос по словам. Мельчит только если имя не влезает даже переносами.
-    const font = s => `${s}px "Times New Roman", Times, serif`
-    const SIZE = 23, LH = 1.3, mx = 14           // размер, межстрочный, боковые поля (px; 8px = 1 мм)
-    const tw = W - mx * 2, th = bh - 6           // рабочая ширина и высота с полями
-    const wrapAt = s => { g.font = font(s); const out = []
-      for (const par of text.split('\n')) { let cur = ''
-        for (const w of par.trim().split(/\s+/).filter(Boolean)) { const t = cur ? cur + ' ' + w : w; cur && g.measureText(t).width > tw ? (out.push(cur), cur = w) : (cur = t) }
-        if (cur) out.push(cur) }
-      return out.length ? out : [''] }
-    let s = SIZE, L = wrapAt(s)
-    while (s > 10 && (L.length * s * LH > th || (g.font = font(s), L.some(t => g.measureText(t).width > tw)))) { s--; L = wrapAt(s) }
-    g.font = font(s); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    c.small = s < SIZE; c.bad = L.length * s * LH > th || L.some(t => g.measureText(t).width > tw)
-    const step = s * LH, y0c = y0 + bh / 2 - (L.length - 1) * step / 2
-    L.forEach((t, i) => g.fillText(t, W / 2, y0c + i * step))
+  const k = Math.min(1, Math.min(H, HEAD) / HEAD), tw = W - 38 * k, room = Math.min(H, HEAD) - UP * 2 * k, name = caps(row.n), sub = subline(row)
+  const wide = t => g.measureText(t).width, words = name.split(' ')
+  let s = 44 * k, L = [name]
+  g.font = NAME(s)
+  if (wide(name) > tw) { s = 33 * k; g.font = NAME(s) }
+  if (wide(name) > tw) { // две строки, делим поровну; мельчим, только если не влезает и так
+    const cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+    if (cuts.length) L = cuts.reduce((a, b) => Math.max(...b.map(wide)) < Math.max(...a.map(wide)) ? b : a)
+    while (s > 14 && L.some(t => wide(t) > tw)) g.font = NAME(--s)
+  }
+  c.none = !name; c.bad = L.some(t => wide(t) > tw); c.small = s < 28 * k
+  // разрядка вручную: letterSpacing в старых айфонах нет
+  let z = 18 * k, gap = k; g.font = SUB(z)
+  const subWide = () => [...sub].reduce((w, x) => w + wide(x) + gap, -gap)
+  if (subWide() > tw) gap = 0
+  while (z > 12 && subWide() > tw) g.font = SUB(--z)
+  if (sub && subWide() > tw) c.bad = true
+  const cap = s * .7, two = L.length > 1, between = 5 * k, under = (two ? 9 : 11) * k, subCap = sub ? z * .7 : 0
+  let y = (H - (cap * L.length + between * (L.length - 1) + (sub ? under + subCap : 0))) / 2
+  g.fillStyle = '#000'; g.textAlign = 'center'; g.font = NAME(s)
+  L.forEach(t => { y += cap; g.fillText(t, W / 2, Math.round(y)); y += between })
+  if (sub) {
+    g.font = SUB(z); g.textAlign = 'left'; y = Math.round(y - between + under + subCap)
+    let x = (W - subWide()) / 2; for (const ch of sub) { g.fillText(ch, x, y); x += wide(ch) + gap }
   }
   return mono(c)
 }
@@ -294,7 +316,28 @@ function toRows(c) {
     rows.push(r) }
   return rows
 }
-const items = () => $('list').checked ? $('text').value.split('\n').filter(t => t.trim()) : [$('text').value]
+const items = () => S.rows.filter(r => r.n.trim() || r.b.trim() || r.v.trim())
+
+/* ---------- разбор строки «Xerjoff Naxos 2 ml» или «Naxos, Xerjoff, 2» ---------- */
+const BRANDS = `Acqua di Parma|Ajmal|Amouage|Annayake|Armani|Atelier Cologne|Attar|Azzaro|BDK Parfums|Boadicea The Victorious|Bond No 9|Bottega Veneta|Burberry|Bvlgari|By Kilian|Byredo|Calvin Klein|Carner Barcelona|Carolina Herrera|Cartier|Chanel|Chloe|Clive Christian|Creed|Diptyque|Dior|Christian Dior|Dolce & Gabbana|Escada|Escentric Molecules|Essential Parfums|Etat Libre d'Orange|Ex Nihilo|Fendi|Floraiku|Francis Kurkdjian|Maison Francis Kurkdjian|Frank Boclet|Frederic Malle|Genyum|Giorgio Armani|Givenchy|Gritti|Gucci|Guerlain|Guy Laroche|HFC|Haute Fragrance Company|Hermes|Hugo Boss|Initio|Initio Parfums Prives|Issey Miyake|Jean Paul Gaultier|Jo Malone|Juliette Has A Gun|Kajal|Kenzo|Kilian|L'Artisan Parfumeur|Lacoste|Lancome|Lattafa|Le Labo|Loewe|Louis Vuitton|Maison Crivelli|Maison Margiela|Mancera|Marc Jacobs|Marc-Antoine Barrois|Matiere Premiere|Memo|Memo Paris|Miu Miu|Montale|Montblanc|Moschino|Narciso Rodriguez|Nasomatto|Nishane|Ormonde Jayne|Orto Parisi|Paco Rabanne|Parfums De Marly|Penhaligon's|Philipp Plein|Prada|Ralph Lauren|Richard|Roja|Roja Dove|Roja Parfums|Salvatore Ferragamo|Serge Lutens|Sospiro|Tiffany|Thomas Kosmala|Tiziana Terenzi|Tom Ford|Trussardi|V Canto|Valentino|Van Cleef|Van Cleef & Arpels|Versace|Viktor & Rolf|Vilhelm Parfumerie|Xerjoff|Yves Saint Laurent|YSL|Zadig & Voltaire|Zarkoperfume|Zielinski`.split('|')
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f'’`´]/g, '').replace(/[-\s]+/g, ' ').trim().toLowerCase()
+const BRANDSET = new Map(BRANDS.map(b => [plain(b), b]))
+function parse(line) {
+  let t = line.trim().replace(/^\d+[.)]\s+/, ''), v = ''
+  t = t.replace(/(^|[\s,;·•|–—-])(\d+(?:[.,]\d+)?)\s*(?:ml|мл)(?![a-zа-яё])\.?/i, (_, a, n) => { v = n; return a }).replace(/^[\s,;·•|–—-]+|[\s,;·•|–—-]+$/g, '')
+  const known = x => BRANDSET.has(plain(x))
+  const parts = t.split(/\s*[,;·•|\t]\s*|\s+[–—-]\s+/).filter(Boolean)
+  if (parts.length > 1) {
+    if (!v && parts.length > 2 && /^\d+([.,]\d+)?$/.test(parts.at(-1))) v = parts.pop()
+    const i = parts.findIndex(known)
+    if (i >= 0) return { b: parts.splice(i, 1)[0], n: parts.join(' '), v }
+    if (/[,;·•|\t]/.test(t)) return { n: parts[0], b: parts.slice(1).join(' '), v }
+  }
+  const w = t.split(/\s+/)
+  for (let k = w.length - 1; k > 0; k--) if (known(w.slice(0, k).join(' '))) return { b: w.slice(0, k).join(' '), n: w.slice(k).join(' '), v }
+  for (let k = 1; k < w.length; k++) if (known(w.slice(k).join(' ')) && !/^(by|de|di|du|pour|of|for|the|and|&|\+)$/i.test(w[k - 1])) return { b: w.slice(k).join(' '), n: w.slice(0, k).join(' '), v }
+  return { n: t, b: '', v }
+}
 
 /* ---------- PDF: одна страница — одна наклейка ---------- */
 let pdf = null, pdfId = 0, opening = false
@@ -414,17 +457,17 @@ const count = () => Math.min(500, Math.max(1, parseInt($('n').value) || 1))
 const goodSize = () => S.w >= 8 && S.w <= 15 && S.l >= 10 && S.l <= 120
 const left = () => jobs.reduce((n, j) => n + j.left, 0)
 function state() {
-  const on = !!printer.ch, list = pdf ? pdf.pages : items(), full = pdf ? true : list.some(t => t.trim())
+  const on = !!printer.ch, list = pdf ? pdf.pages : items(), full = list.length > 0
   $('who').textContent = printer.model; $('who').hidden = !on
   $('connect').hidden = on; $('off').hidden = !on
   $('show').disabled = opening || !full || !goodSize(); $('pick').disabled = opening
   if (!opening) $('show').textContent = 'Далее'
-  $('pdfrow').hidden = !pdf; $('text').hidden = $('clear').hidden = $('listrow').hidden = !!pdf
+  $('pdfrow').hidden = !pdf; $('names').hidden = $('clear').hidden = !!pdf
   $('pname').textContent = pdf ? pdf.name : ''; $('pick').textContent = pdf ? 'Другой PDF' : 'Открыть PDF'
   $('total').textContent = 'Наклеек: ' + (full ? list.length * count() : 0)
   $('ptitle').textContent = left() + ' шт.'
   $('go').disabled = busy || (on && !left())
-  if (!busy) $('go').textContent = !on ? 'Подключить принтер' : left() ? `Печать: ${left()} шт.` : 'Всё напечатано'
+  if (!busy) $('go').textContent = !on ? 'Подключить принтер' : left() ? `Печать: ${left()} шт.` : jobs.some(j => j.done) ? 'Всё напечатано' : 'Нечего печатать'
   $('stop').hidden = !busy; $('back').hidden = busy
   jobs.forEach(j => j.show())
 }
@@ -435,17 +478,18 @@ function screen2(on) { $('print').hidden = $('top').hidden = on; $('prev').hidde
 async function preview() {
   const list = pdf ? pdf.pages : items(), key = JSON.stringify([pdf ? pdf.id : list, S.w, S.l, count()]), seen = new Set()
   if (key !== jobsKey || !left()) { // начатый и не законченный список продолжаем, а не печатаем заново
-    const cvs = pdf ? await pdfLabels() : list.map(t => draw(t))
+    if (!pdf) { await labelFonts(list); for (const r of list) if (r.n.trim() && r.b.trim()) { delete S.known[plain(r.n)]; S.known[plain(r.n)] = r.b.trim() } S.known = Object.fromEntries(Object.entries(S.known).slice(-300)); save() }
+    const cvs = pdf ? await pdfLabels() : list.map(draw)
     jobsKey = key; say('pmsg', '')
     jobs = cvs.map((cv, i) => {
-      const name = pdf ? '' : list[i].trim().replace(/\s+/g, ' ').toLowerCase(), twin = !!name && seen.has(name); seen.add(name)
-      const j = { cv, left: cv.bad ? 0 : count(), done: 0, el: el('div', 'card') }
+      const it = pdf ? null : list[i], name = it ? caps(it.n) + '|' + subline(it) : '', twin = !!name && seen.has(name); seen.add(name)
+      const j = { cv, left: cv.bad || cv.none ? 0 : count(), done: 0, el: el('div', 'card') }
       const ok = el('i'), num = el('span'), step = el('div', 'step'), minus = el('button', '', '−'), plus = el('button', '', '+'), row = el('div', 'under'), nr = el('span', '', i + 1 + ' ')
       nr.append(ok); minus.setAttribute('aria-label', 'Меньше'); plus.setAttribute('aria-label', 'Больше')
       minus.onclick = () => { j.left--; state() }; plus.onclick = () => { j.left++; state() }
       step.append(minus, num, plus); row.append(nr, step); j.el.append(cv, row)
-      const note = el('b', '', cv.bad ? 'Не влезает' : twin ? 'Повтор' : cv.small ? 'Мельче' : ''); nr.append(note)
-      j.show = () => { num.textContent = j.left; ok.textContent = j.done ? '✓ ' + j.done : ''; note.hidden = !!j.done; j.el.classList.toggle('off', !j.left && !j.done); minus.disabled = busy || !j.left; plus.disabled = busy || cv.bad || j.left >= 500 }
+      const note = el('b', '', cv.none ? 'Нет названия' : cv.bad ? 'Не влезает' : twin ? 'Повтор' : it && !caps(it.b) ? 'Нет бренда' : it && !volume(it.v) ? 'Нет объёма' : cv.small ? 'Мельче' : ''); nr.append(note)
+      j.show = () => { num.textContent = j.left; ok.textContent = j.done ? '✓ ' + j.done : ''; note.hidden = !!j.done; j.el.classList.toggle('off', !j.left && !j.done); minus.disabled = busy || !j.left; plus.disabled = busy || cv.bad || cv.none || j.left >= 500 }
       return j
     })
     $('cards').replaceChildren(...jobs.map(j => j.el))
@@ -480,7 +524,7 @@ async function busyWith(text, act) {
   try { await act() } catch (e) { say('cmsg', e.message) }
   opening = false; state()
 }
-$('show').onclick = () => pdf ? busyWith('Готовлю наклейки', preview) : preview()
+$('show').onclick = () => busyWith('Готовлю наклейки', preview)
 $('pick').onclick = () => { pdfLib().catch(() => { }); $('file').click() }
 $('file').onchange = async e => {
   const files = [...e.target.files]; if (!files.length) return
@@ -512,14 +556,42 @@ $('go').onclick = async () => {
   busy = false; state()
 }
 $('stop').onclick = () => { stop = true }
-$('list').onchange = refresh
 let sure = 0
 $('clear').onclick = () => { // второе нажатие подтверждает
   const b = $('clear'), reset = () => { clearTimeout(sure); sure = 0; b.textContent = 'Очистить' }
-  if (sure) { reset(); $('text').value = S.text = ''; return refresh() }
+  if (sure) { reset(); S.rows = []; table(); return refresh() }
   b.textContent = 'Точно очистить?'; sure = setTimeout(reset, 3000)
 }
-$('text').oninput = () => { S.text = $('text').value; refresh() }
+/* ---------- список: название, бренд, объём ---------- */
+function table() {
+  $('names').replaceChildren(...['Название', 'Бренд', 'мл'].map(t => el('small', '', t)))
+  while (S.rows.length < 4 || Object.values(S.rows.at(-1)).some(x => x)) S.rows.push({ n: '', b: '', v: '' })
+  S.rows.forEach(line)
+}
+function line(row, i) {
+  const f = {}
+  const show = () => { for (const k in f) f[k].value = row[k] }
+  const guess = () => { // «Xerjoff Naxos 2 ml» в поле названия раскладываем по полям; бренд вспоминаем по прошлым наклейкам
+    if (row.b.trim()) return
+    const p = parse(row.n); if (p.b || p.v) { row.n = p.n; row.b = p.b; row.v = row.v || p.v }
+    row.b = row.b || S.known[plain(row.n)] || ''; show(); refresh()
+  }
+  for (const k of ['n', 'b', 'v']) {
+    const x = f[k] = el('input'); x.type = 'text'; x.value = row[k]; x.autocomplete = 'off'; x.spellcheck = false; x.setAttribute('autocorrect', 'off'); x.autocapitalize = 'words'; x.enterKeyHint = 'next'
+    x.setAttribute('aria-label', `${{ n: 'Название', b: 'Бренд', v: 'Объём, мл' }[k]}, строка ${i + 1}`); if (k === 'v') x.inputMode = 'decimal'
+    x.oninput = () => { row[k] = x.value; if (row === S.rows.at(-1) && x.value) { S.rows.push({ n: '', b: '', v: '' }); line(S.rows.at(-1), S.rows.length - 1) } refresh() }
+    x.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const a = [...$('names').querySelectorAll('input')]; a[a.indexOf(x) + 1]?.focus() } }
+    $('names').append(x)
+  }
+  f.n.onchange = guess
+  f.n.onpaste = e => { // столбик из CRM или таблицы: каждая строка — своя наклейка
+    const t = (e.clipboardData?.getData('text') || '').split(/\r?\n/).filter(x => x.trim())
+    if (t.length < 2 && !/\t/.test(t[0] || '')) return void setTimeout(() => f.n.onchange())
+    e.preventDefault()
+    const at = S.rows.indexOf(row), add = t.map(x => { const p = parse(x); return { ...p, b: p.b || S.known[plain(p.n)] || '' } })
+    S.rows.splice(row.n.trim() ? at + 1 : at, row.n.trim() ? 0 : 1, ...add); table(); refresh()
+  }
+}
 $('n').oninput = state
 $('d').onchange = () => { S.d = +$('d').value; save() }
 for (const k of ['w', 'l']) $(k).oninput = () => { S[k] = parseFloat($(k).value.replace(',', '.')) || 0; refresh() }
@@ -530,8 +602,9 @@ $('copylink').onclick = e => copy(location.href, e.target)
 $('nobt').hidden = !!navigator.bluetooth
 $('zero').textContent = zeroCommand()
 $('ver').textContent = 'Версия ' + VER
-$('text').value = S.text; $('d').value = S.d; $('w').value = S.w; $('l').value = S.l
-refresh()
+if (S.text) { S.rows = S.text.split('\n').filter(t => t.trim()).map(parse) } delete S.text
+$('d').value = S.d; $('w').value = S.w; $('l').value = S.l
+table(); refresh()
 
 /* браузер мог оставить старую страницу: сверяемся с сайтом и берём новую */
 async function fresh() {
