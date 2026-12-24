@@ -175,7 +175,7 @@ ol{margin:0 0 8px;padding-left:20px}
 
 <script>
 'use strict'
-const VER = '24.12-10' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
+const VER = '24.12-11' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
 const $ = id => document.getElementById(id), HEAD = 96, sleep = ms => new Promise(r => setTimeout(r, ms))
 const be = n => [n >> 8 & 255, n & 255], hex = a => Array.from(a, b => b.toString(16).padStart(2, '0').toUpperCase())
 
@@ -336,8 +336,9 @@ function draw(row, design = S.design, Q = 1) {
   }
   return Q > 1 ? c : mono(c)
 }
+function picture(c) { const x = el('img'); x.width = c.width; x.height = c.height; x.src = c.toDataURL(); c.width = 0; return x }
 function view(row, design) { // картинка, а не холст: сотня больших холстов айфону не по памяти
-  const c = draw(row, design, 4), x = el('img'); x.width = c.width; x.height = c.height; x.alt = [row.n, row.b, volume(row.v)].filter(Boolean).join(', '); x.src = c.toDataURL(); c.width = 0; return x
+  const x = picture(draw(row, design, 4)); x.alt = [row.n, row.b, volume(row.v)].filter(Boolean).join(', '); return x
 }
 
 /* серое → чёрно-белое по порогу */
@@ -384,7 +385,12 @@ function split(line) {
   return { n: t, b: '', v }
 }
 
-/* ---------- PDF: одна страница — одна наклейка ---------- */
+/* ---------- PDF: одна страница — одна наклейка, страница строго размером с наклейку, лёжа; другие файлы не принимаем ---------- */
+const mm = pt => Math.round(pt * 25.4 / 72 * 10) / 10
+function checkPage(page, n, file) {
+  const v = page.getViewport({ scale: 1 }), l = mm(v.width), w = mm(v.height)
+  if (Math.abs(l - S.l) > .5 || Math.abs(w - S.w) > .5) throw Error(`«${file}» не подходит: страница ${n} размером ${String(l).replace('.', ',')}×${String(w).replace('.', ',')} мм, а нужно ${S.l}×${S.w} мм. Одна страница — одна наклейка`)
+}
 let pdf = null, pdfId = 0, opening = false
 const pdfLib = () => import('./lib/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.mjs', location.href).href; return m })
 async function openPdf(files) {
@@ -393,16 +399,16 @@ async function openPdf(files) {
     let doc
     try { doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false, useSystemFonts: true }).promise }
     catch (e) { throw Error(`«${f.name}»: ` + (e.name === 'PasswordException' ? 'файл закрыт паролем' : 'не получилось открыть, это не PDF или файл повреждён')) }
-    for (let i = 1; i <= doc.numPages; i++) pages.push(await doc.getPage(i))
+    for (let i = 1; i <= doc.numPages; i++) { const p = await doc.getPage(i); checkPage(p, i, f.name); p.from = f.name; pages.push(p) }
     names.push(f.name)
   }
   return { id: ++pdfId, name: names.join(', '), pages }
 }
 /* scale — точек принтера на пункт страницы; dx, dy — сдвиг в точках */
-async function pageCanvas(page, turn, scale, W, H, dx = 0, dy = 0) {
+async function pageCanvas(page, scale, W, H, dx = 0, dy = 0) {
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H)
-  await page.render({ canvasContext: g, viewport: page.getViewport({ scale, rotation: (page.rotate + turn) % 360, offsetX: dx, offsetY: dy }) }).promise
+  await page.render({ intent: 'print', canvasContext: g, viewport: page.getViewport({ scale, offsetX: dx, offsetY: dy }) }).promise
   return c
 }
 function inkBox(c) {
@@ -411,22 +417,27 @@ function inkBox(c) {
   return x1 < 0 ? null : { x0, y0, x1: x1 + 1, y1: y1 + 1 }
 }
 async function pageLabel(page) {
-  const W = Math.round(S.l * 8), H = Math.round(S.w * 8), view = turn => page.getViewport({ scale: 1, rotation: (page.rotate + turn) % 360 })
-  const sameShape = v => Math.abs(v.width / v.height / (W / H) - 1) < .04, lo = Math.max(0, UP - ((HEAD - H) / 2 | 0)), room = H - lo * 2
-  let turn = !sameShape(view(0)) && sameShape(view(90)) ? 90 : 0, v = view(turn)
-  if (sameShape(v)) { // страница той же формы, что наклейка: печатаем точка в точку
-    const c = tighten(mono(await pageCanvas(page, turn, W / v.width, W, H)), lo, room)
-    if (c !== false) return c
+  checkPage(page, page.pageNumber, page.from)
+  const W = Math.round(S.l * 8), H = Math.round(S.w * 8), v = page.getViewport({ scale: 1 }), lo = Math.max(0, UP - ((HEAD - H) / 2 | 0)), room = H - lo * 2
+  const dots = 8 * 25.4 / 72 // точек принтера на пункт PDF: печатаем в натуральную величину, точка в точку
+  const raw = mono(await pageCanvas(page, dots, W, H)), b0 = inkBox(raw)
+  if (!b0) return null
+  const fits = b0.y0 >= lo && b0.y1 <= lo + room
+  let c = tighten(raw, lo, room), draw = [dots, 0, 0]
+  if (!c) { // рисунок выше печатной зоны, и пустых строк в нём нет: уменьшаем целиком
+    const k = 1200 / v.width, b = inkBox(await pageCanvas(page, k, 1200, Math.ceil(v.height * k))), w = (b.x1 - b.x0) / k, h = (b.y1 - b.y0) / k, s = Math.min((W - 20) / w, room / h)
+    draw = [s, (W - w * s) / 2 - b.x0 / k * s, (H - h * s) / 2 - b.y0 / k * s]
+    c = mono(await pageCanvas(page, draw[0], W, H, draw[1], draw[2]))
   }
-  // другая форма или не поместилось: срезаем пустые поля и вписываем в наклейку
-  const k = 1200 / Math.max(v.width, v.height), find = async () => inkBox(await pageCanvas(page, turn, k, Math.ceil(v.width * k), Math.ceil(v.height * k)))
-  let b = await find()
-  if (!b) return null
-  if (!turn && b.y1 - b.y0 > 2 * (b.x1 - b.x0)) { turn = 90; v = view(turn); b = await find() } // рисунок стоит боком
-  const w = (b.x1 - b.x0) / k, h = (b.y1 - b.y0) / k, s = Math.min((W - 20) / w, room / h)
-  const c = mono(await pageCanvas(page, turn, s, W, H, (W - w * s) / 2 - b.x0 / k * s, (H - h * s) / 2 - b.y0 / k * s))
-  c.small = s < .6 * 8 * 25.4 / 72
+  if (fits || c !== raw) c.pic = picture(await pageCanvas(page, draw[0] * 4, W * 4, H * 4, draw[1] * 4, draw[2] * 4)) // для экрана гладко
+  c.vol = await pageVolume(page)
   return c
+}
+/* объём из текста страницы, чтобы заметить лишний; в PDF-картинках текста нет, там не проверить */
+async function pageVolume(page) {
+  let t = '', y = null
+  for (const i of (await page.getTextContent()).items) { if (y !== null && Math.abs(i.transform[5] - y) > 1) t += '\n'; y = i.transform[5]; t += i.str }
+  return t.replace(/ /g, '').match(/(\d+(?:[.,]\d+)?)(?:ml|мл)(?![a-zа-яё])/i)?.[1].replace(',', '.') || ''
 }
 /* Рисунок должен лечь между lo и lo + room, иначе принтер срежет край. Буквы и линии не трогаем: сдвигаем или убираем лишние пустые строки. */
 function tighten(c, lo, room) {
@@ -538,14 +549,14 @@ async function preview() {
     jobsKey = key; say('pmsg', '')
     jobs = cvs.map((cv, i) => {
       const it = pdf ? null : list[i], name = it ? caps(it.n) + '|' + subline(it) : '', twin = !!name && seen.has(name); seen.add(name)
-      const j = { cv, pic: it ? view(it, S.design) : cv, left: cv.bad || cv.none ? 0 : count(), done: 0, el: el('div', 'card') }
+      const j = { cv, pic: it ? view(it, S.design) : cv.pic || cv, left: cv.bad || cv.none ? 0 : count(), done: 0, el: el('div', 'card') }
       const ok = el('i'), num = el('span'), step = el('div', 'step'), minus = el('button', '', '−'), plus = el('button', '', '+'), row = el('div', 'under'), nr = el('span', '', i + 1 + ' ')
       nr.append(ok); minus.setAttribute('aria-label', 'Меньше'); plus.setAttribute('aria-label', 'Больше')
       minus.onclick = () => { j.left--; state() }; plus.onclick = () => { j.left++; state() }
       step.append(minus, num, plus); row.append(nr, step); j.el.append(j.pic, row)
       const note = el('b'); nr.append(note)
       j.look = () => { const x = view(it, S.design); j.pic.replaceWith(x); j.pic = x; j.cv = cv = draw(it); if (cv.bad || cv.none) j.left = 0 }
-      j.show = () => { note.textContent = cv.none ? 'Нет названия' : cv.bad ? 'Не влезает' : twin ? 'Повтор' : it && !caps(it.b) ? 'Нет бренда' : it && !volume(it.v) ? 'Нет объёма' : it && !VOLS.includes(it.v) ? it.v + ' мл?' : cv.small ? 'Мельче' : ''; num.textContent = j.left; ok.textContent = j.done ? '✓ ' + j.done : ''; note.hidden = !!j.done; j.el.classList.toggle('off', !j.left && !j.done); minus.disabled = busy || !j.left; plus.disabled = busy || cv.bad || cv.none || j.left >= 500 }
+      j.show = () => { note.textContent = cv.none ? 'Нет названия' : cv.bad ? 'Не влезает' : twin ? 'Повтор' : it && !caps(it.b) ? 'Нет бренда' : it && !volume(it.v) ? 'Нет объёма' : it && !VOLS.includes(it.v) ? it.v + ' мл?' : cv.vol && !VOLS.includes(cv.vol) ? cv.vol + ' мл?' : cv.small ? 'Мельче' : ''; num.textContent = j.left; ok.textContent = j.done ? '✓ ' + j.done : ''; note.hidden = !!j.done; j.el.classList.toggle('off', !j.left && !j.done); minus.disabled = busy || !j.left; plus.disabled = busy || cv.bad || cv.none || j.left >= 500 }
       return j
     })
     $('cards').replaceChildren(...jobs.map(j => j.el))
