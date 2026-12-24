@@ -39,6 +39,10 @@ textarea{display:block;width:100%;height:clamp(130px,32vh,320px);resize:none;lin
 .line input[type=number]{width:64px;text-align:center}
 .line .pair{display:flex;align-items:center;gap:6px}
 .under{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--dim)}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.head h2{margin:0}
+.file{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+.file span{background:var(--accent);color:var(--goink);border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700}
+.file b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sizes{display:flex;gap:6px}
 .sizes button,.plain{border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:0 12px;height:34px;font-weight:500;white-space:nowrap}
 .sizes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:rgba(255,107,91,.1)}
@@ -88,7 +92,9 @@ ol{margin:0 0 8px;padding-left:20px}
   </section>
   <div class="msg" id="cmsg" role="status"></div>
   <section>
-    <h2>Что печатать</h2>
+    <div class="head"><h2>Что печатать</h2><button class="plain" id="pick">Открыть PDF</button></div>
+    <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+    <div class="file" id="pdfrow" hidden><span>PDF</span><b id="pname"></b><button class="link" id="unpdf">Убрать</button></div>
     <textarea id="text" aria-label="Названия" placeholder="Названия в столбик, каждое на своей строке" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
     <div class="under"><span id="total"></span><button class="link" id="clear">Очистить</button></div>
   </section>
@@ -97,7 +103,7 @@ ol{margin:0 0 8px;padding-left:20px}
     <div class="line" id="own" hidden><span>Ширина × длина</span><div class="pair"><input id="w" type="number" inputmode="decimal" min="8" max="15" step="0.5" aria-label="Ширина ленты"> × <input id="l" type="number" inputmode="decimal" min="10" max="120" step="0.5" aria-label="Длина"></div></div>
     <div class="line"><label for="n">Штук каждой</label><input id="n" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
     <div class="line"><label for="d">Яркость</label><select id="d"><option value="1">Светлая</option><option value="2" selected>Обычная</option><option value="3">Тёмная</option></select></div>
-    <div class="line"><label for="list">Каждая строка — отдельная наклейка</label><input type="checkbox" id="list" checked></div>
+    <div class="line" id="listrow"><label for="list">Каждая строка — отдельная наклейка</label><input type="checkbox" id="list" checked></div>
   </section>
   <button class="go" id="show" disabled>Далее</button>
   <div class="ver" id="ver"></div>
@@ -147,7 +153,7 @@ ol{margin:0 0 8px;padding-left:20px}
 
 <script>
 'use strict'
-const VER = '24.12-4' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
+const VER = '24.12-5' // менять при каждой выкладке: по нему телефоны сами берут новую страницу
 const $ = id => document.getElementById(id), HEAD = 96, sleep = ms => new Promise(r => setTimeout(r, ms))
 const be = n => [n >> 8 & 255, n & 255], hex = a => Array.from(a, b => b.toString(16).padStart(2, '0').toUpperCase())
 
@@ -278,16 +284,91 @@ function mono(c) {
   g.putImageData(im, 0, 0); return c
 }
 
+const UP = 11 // D110 печатает на 1,4 мм ниже центра (замер по фото 24.12): печать поднимаем, поэтому верхние 1,4 мм наклейки ему недоступны
 /* поворот под подачу: начало текста выходит первым, печатаются средние 12 мм */
 function toRows(c) {
   const { width: W, height: H } = c, d = c.getContext('2d').getImageData(0, 0, W, H).data, pad = (HEAD - H) / 2 | 0, rows = []
-  const up = /^B18/.test(printer.model) ? 0 : 11 // D110 печатает на 1,4 мм ниже центра (замер по фото 24.12)
+  const up = /^B18/.test(printer.model) ? 0 : UP
   for (let x = 0; x < W; x++) { const r = Array(12).fill(0)
     for (let y = 0; y < H; y++) if (!d[(y * W + x) * 4]) { const k = HEAD - 1 - (y + pad - up); if (k >= 0 && k < HEAD) r[k >> 3] |= 128 >> (k & 7) }
     rows.push(r) }
   return rows
 }
 const items = () => $('list').checked ? $('text').value.split('\n').filter(t => t.trim()) : [$('text').value]
+
+/* ---------- PDF: одна страница — одна наклейка ---------- */
+let pdf = null, pdfId = 0, opening = false
+const pdfLib = () => import('./lib/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.mjs', location.href).href; return m })
+async function openPdf(files) {
+  const lib = await pdfLib(), pages = [], names = []
+  for (const f of files) {
+    let doc
+    try { doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false, useSystemFonts: true }).promise }
+    catch (e) { throw Error(`«${f.name}»: ` + (e.name === 'PasswordException' ? 'файл закрыт паролем' : 'не получилось открыть, это не PDF или файл повреждён')) }
+    for (let i = 1; i <= doc.numPages; i++) pages.push(await doc.getPage(i))
+    names.push(f.name)
+  }
+  return { id: ++pdfId, name: names.join(', '), pages }
+}
+/* scale — точек принтера на пункт страницы; dx, dy — сдвиг в точках */
+async function pageCanvas(page, turn, scale, W, H, dx = 0, dy = 0) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H
+  const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H)
+  await page.render({ canvasContext: g, viewport: page.getViewport({ scale, rotation: (page.rotate + turn) % 360, offsetX: dx, offsetY: dy }) }).promise
+  return c
+}
+function inkBox(c) {
+  const { width: W, height: H } = c, d = c.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 200) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y } }
+  return x1 < 0 ? null : { x0, y0, x1: x1 + 1, y1: y1 + 1 }
+}
+async function pageLabel(page) {
+  const W = Math.round(S.l * 8), H = Math.round(S.w * 8), view = turn => page.getViewport({ scale: 1, rotation: (page.rotate + turn) % 360 })
+  const sameShape = v => Math.abs(v.width / v.height / (W / H) - 1) < .04, lo = Math.max(0, UP - ((HEAD - H) / 2 | 0)), room = H - lo * 2
+  let turn = !sameShape(view(0)) && sameShape(view(90)) ? 90 : 0, v = view(turn)
+  if (sameShape(v)) { // страница той же формы, что наклейка: печатаем точка в точку
+    const c = tighten(mono(await pageCanvas(page, turn, W / v.width, W, H)), lo, room)
+    if (c !== false) return c
+  }
+  // другая форма или не поместилось: срезаем пустые поля и вписываем в наклейку
+  const k = 1200 / Math.max(v.width, v.height), find = async () => inkBox(await pageCanvas(page, turn, k, Math.ceil(v.width * k), Math.ceil(v.height * k)))
+  let b = await find()
+  if (!b) return null
+  if (!turn && b.y1 - b.y0 > 2 * (b.x1 - b.x0)) { turn = 90; v = view(turn); b = await find() } // рисунок стоит боком
+  const w = (b.x1 - b.x0) / k, h = (b.y1 - b.y0) / k, s = Math.min((W - 20) / w, room / h)
+  const c = mono(await pageCanvas(page, turn, s, W, H, (W - w * s) / 2 - b.x0 / k * s, (H - h * s) / 2 - b.y0 / k * s))
+  c.small = s < .6 * 8 * 25.4 / 72
+  return c
+}
+/* Рисунок должен лечь между lo и lo + room, иначе принтер срежет край. Буквы и линии не трогаем: сдвигаем или убираем лишние пустые строки. */
+function tighten(c, lo, room) {
+  const { width: W, height: H } = c, g = c.getContext('2d'), im = g.getImageData(0, 0, W, H), ink = r => { let n = 0; for (let i = 0; i < r.length; i += 4) if (!r[i]) n++; return n }
+  const rows = Array.from({ length: H }, (_, y) => im.data.slice(y * W * 4, (y + 1) * W * 4)), a = rows.findIndex(ink)
+  if (a < 0) return null
+  const b = rows.findLastIndex(ink) + 1, body = rows.slice(a, b), tall = body.length > room
+  if (a >= lo && b <= lo + room) return c
+  const n = body.map(ink), same = body.map((r, i) => i > 0 && n[i] <= 8 && n[i] === n[i - 1] && r.every((x, j) => x === body[i - 1][j]))
+  while (body.length > room) {
+    let best = 0, at = 0
+    for (let i = 0, run = 0; i < same.length; i++) { run = same[i] ? run + 1 : 0; if (run > best) { best = run; at = i } }
+    if (best < 2) return false
+    body.splice(at, 1); same.splice(at, 1)
+  }
+  const top = tall ? lo + (room - body.length >> 1) : Math.min(Math.max(a, lo), lo + room - body.length)
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H)
+  body.forEach((r, i) => g.putImageData(new ImageData(r, W, 1), 0, top + i))
+  return c
+}
+async function pdfLabels() {
+  const out = [], keep = []
+  for (const [i, p] of pdf.pages.entries()) {
+    $('show').textContent = `Готовлю ${i + 1} из ${pdf.pages.length}`
+    const c = await pageLabel(p); if (c) { out.push(c); keep.push(p) } // пустые страницы пропускаем
+  }
+  pdf.pages = keep
+  if (!out.length) { pdf = null; throw Error('В этом PDF нет ничего, что можно напечатать') }
+  return out
+}
 
 /* ---------- чип: NTAG213, запись зашифрована TEA и привязана к номеру метки ---------- */
 const K = [0xCCA1, 0x72B7, 0x6758, 0x65C9], D = 0x9E3779B9
@@ -333,10 +414,13 @@ const count = () => Math.min(500, Math.max(1, parseInt($('n').value) || 1))
 const goodSize = () => S.w >= 8 && S.w <= 15 && S.l >= 10 && S.l <= 120
 const left = () => jobs.reduce((n, j) => n + j.left, 0)
 function state() {
-  const on = !!printer.ch, list = items(), full = list.some(t => t.trim())
+  const on = !!printer.ch, list = pdf ? pdf.pages : items(), full = pdf ? true : list.some(t => t.trim())
   $('who').textContent = printer.model; $('who').hidden = !on
   $('connect').hidden = on; $('off').hidden = !on
-  $('show').disabled = !full || !goodSize()
+  $('show').disabled = opening || !full || !goodSize(); $('pick').disabled = opening
+  if (!opening) $('show').textContent = 'Далее'
+  $('pdfrow').hidden = !pdf; $('text').hidden = $('clear').hidden = $('listrow').hidden = !!pdf
+  $('pname').textContent = pdf ? pdf.name : ''; $('pick').textContent = pdf ? 'Другой PDF' : 'Открыть PDF'
   $('total').textContent = 'Наклеек: ' + (full ? list.length * count() : 0)
   $('ptitle').textContent = left() + ' шт.'
   $('go').disabled = busy || (on && !left())
@@ -348,12 +432,13 @@ function state() {
 /* ---------- просмотр: каждая наклейка ровно та, что уйдёт в принтер. left — сколько осталось напечатать, done — сколько вышло ---------- */
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e }
 function screen2(on) { $('print').hidden = $('top').hidden = on; $('prev').hidden = !on; document.body.classList.toggle('wide', on); state(); scrollTo(0, 0) }
-function preview() {
-  const list = items(), key = JSON.stringify([list, S.w, S.l, count()]), seen = new Set()
+async function preview() {
+  const list = pdf ? pdf.pages : items(), key = JSON.stringify([pdf ? pdf.id : list, S.w, S.l, count()]), seen = new Set()
   if (key !== jobsKey || !left()) { // начатый и не законченный список продолжаем, а не печатаем заново
+    const cvs = pdf ? await pdfLabels() : list.map(t => draw(t))
     jobsKey = key; say('pmsg', '')
-    jobs = list.map((t, i) => {
-      const cv = draw(t), name = t.trim().replace(/\s+/g, ' ').toLowerCase(), twin = seen.has(name); seen.add(name)
+    jobs = cvs.map((cv, i) => {
+      const name = pdf ? '' : list[i].trim().replace(/\s+/g, ' ').toLowerCase(), twin = !!name && seen.has(name); seen.add(name)
       const j = { cv, left: cv.bad ? 0 : count(), done: 0, el: el('div', 'card') }
       const ok = el('i'), num = el('span'), step = el('div', 'step'), minus = el('button', '', '−'), plus = el('button', '', '+'), row = el('div', 'under'), nr = el('span', '', i + 1 + ' ')
       nr.append(ok); minus.setAttribute('aria-label', 'Меньше'); plus.setAttribute('aria-label', 'Больше')
@@ -389,7 +474,20 @@ async function link(msg, b) {
 }
 $('connect').onclick = () => link('cmsg', $('connect'))
 $('off').onclick = () => { printer.dev.gatt.disconnect(); printer.ch = null; state() }
-$('show').onclick = preview
+/* работа с файлом: кнопки заняты, ошибка видна на первом экране */
+async function busyWith(text, act) {
+  opening = true; say('cmsg', ''); state(); $('show').textContent = text
+  try { await act() } catch (e) { say('cmsg', e.message) }
+  opening = false; state()
+}
+$('show').onclick = () => pdf ? busyWith('Готовлю наклейки', preview) : preview()
+$('pick').onclick = () => { pdfLib().catch(() => { }); $('file').click() }
+$('file').onchange = async e => {
+  const files = [...e.target.files]; if (!files.length) return
+  await busyWith('Открываю PDF', async () => { pdf = await openPdf(files); await preview() })
+  $('file').value = ''
+}
+$('unpdf').onclick = () => { pdf = null; say('cmsg', ''); refresh() }
 $('back').onclick = () => screen2(false)
 $('go').onclick = async () => {
   if (busy) return
@@ -437,10 +535,10 @@ refresh()
 
 /* браузер мог оставить старую страницу: сверяемся с сайтом и берём новую */
 async function fresh() {
-  if (busy || !$('prev').hidden || !location.protocol.startsWith('http')) return
+  if (busy || pdf || opening || !$('prev').hidden || !location.protocol.startsWith('http')) return
   try {
     const v = (await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text()).match(/const VER = '([^']+)'/)?.[1]
-    if (v && v !== VER && !busy && $('prev').hidden && !location.search.includes(v)) location.replace(location.pathname + '?v=' + v)
+    if (v && v !== VER && !busy && !pdf && !opening && $('prev').hidden && !location.search.includes(v)) location.replace(location.pathname + '?v=' + v)
   } catch { }
 }
 fresh(); document.addEventListener('visibilitychange', () => { if (!document.hidden) fresh() })
